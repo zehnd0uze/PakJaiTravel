@@ -17,7 +17,8 @@ export const Header: React.FC = () => {
   const { user, logout, openAuthModal, verify, resendOtp } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
-  const isHomePage = location.pathname === '/' || location.pathname === '/profile';
+  // Pages whose top section is a photo: the bar stays transparent until scroll
+  const isHomePage = ['/', '/profile', '/community'].includes(location.pathname);
   // Stay detail pages open on a full-bleed photo on mobile; the bar sits on it until scrolled
   const isStayDetail = /^\/hotels\/[^/]+$/.test(location.pathname);
   const menuRef = useRef<HTMLDivElement>(null);
