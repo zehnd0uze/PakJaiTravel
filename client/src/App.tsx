@@ -26,6 +26,7 @@ import { SessionTimeout } from './components/SessionTimeout';
 import { TermsPage } from './pages/TermsPage';
 import { PrivacyPage } from './pages/PrivacyPage';
 import { SavedStaysPage } from './pages/SavedStaysPage';
+import { RouteStage } from './components/MotionLayer';
 
 function App() {
   return (
@@ -59,6 +60,7 @@ function App() {
                 <>
                   <Header />
                   <main>
+                    <RouteStage>
                     <Routes>
                       <Route path="/" element={<Home />} />
                       <Route path="/community" element={<CommunityPage />} />
@@ -73,6 +75,7 @@ function App() {
                       <Route path="/hotels/:id" element={<HotelDetail />} />
                       <Route path="/saved" element={<SavedStaysPage />} />
                     </Routes>
+                    </RouteStage>
                   </main>
                   <Footer />
                   <MobileBottomNav />
