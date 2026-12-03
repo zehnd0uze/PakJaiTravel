@@ -210,7 +210,7 @@
   height: 28px;
   flex-shrink: 0;
   color: #ffffff;
-  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), color 0.25s ease;
+  transition: color 0.2s ease;
 }
 
 .header-scrolled .logo-mark {
@@ -221,9 +221,6 @@
   fill: #C2704E;
 }
 
-.logo-container:hover .logo-mark {
-  transform: translateY(-1.5px);
-}
 
 .logo-text {
   font-family: var(--font-heading);

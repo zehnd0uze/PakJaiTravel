@@ -2208,3 +2208,9 @@
     margin-left: 68px;
   }
 }
+
+.admin-logo-mark {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+}
