@@ -724,9 +724,10 @@
   color: #1F4731;
 }
 
+/* plain "Traveler" label: neutral, so it doesn't read as a verified status */
 .udh-role-pill.verified {
-  background: rgba(44, 76, 59, 0.09);
-  color: #2C4C3B;
+  background: rgba(24, 36, 28, 0.06);
+  color: #46534A;
 }
 
 .udh-role-pill.unverified {

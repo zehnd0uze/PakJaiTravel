@@ -7,7 +7,7 @@
     "listProperty": "ลงประกาศที่พัก",
     "userMenu": {
       "certifiedHost": "โฮสต์ที่ได้รับการรับรอง",
-      "verifiedMember": "สมาชิกยืนยันตัวตนแล้ว",
+      "verifiedMember": "นักเดินทาง",
       "unverified": "ยังไม่ยืนยันอีเมล",
       "verifyPrompt": "ยืนยันอีเมลเพื่อใช้งานได้ครบทุกฟีเจอร์",
       "verifyNow": "ยืนยันอีเมล",
