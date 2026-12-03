@@ -2,6 +2,33 @@
 
 /* PakJaiTravel - Luxury Nature Retreat Design System */
 :root {
+  /* Photo headers: a long, eased fade from the photo into the page colour,
+     shared by every page that opens on a photo so they all blend the same */
+  --photo-fade: linear-gradient(
+    180deg,
+    rgba(250, 252, 250, 0) 0%,
+    rgba(250, 252, 250, 0) calc(100% - 168px),
+    rgba(250, 252, 250, 0.05) calc(100% - 140px),
+    rgba(250, 252, 250, 0.14) calc(100% - 116px),
+    rgba(250, 252, 250, 0.3) calc(100% - 92px),
+    rgba(250, 252, 250, 0.5) calc(100% - 68px),
+    rgba(250, 252, 250, 0.7) calc(100% - 46px),
+    rgba(250, 252, 250, 0.86) calc(100% - 26px),
+    rgba(250, 252, 250, 0.96) calc(100% - 10px),
+    #FAFCFA 100%
+  );
+  --photo-scrim: linear-gradient(
+    180deg,
+    rgba(15, 24, 19, 0.55) 0%,
+    rgba(15, 24, 19, 0.5) 40%,
+    rgba(15, 24, 19, 0.58) calc(100% - 180px),
+    rgba(15, 24, 19, 0.42) calc(100% - 140px),
+    rgba(15, 24, 19, 0.26) calc(100% - 104px),
+    rgba(15, 24, 19, 0.13) calc(100% - 70px),
+    rgba(15, 24, 19, 0.05) calc(100% - 38px),
+    rgba(15, 24, 19, 0) 100%
+  );
+
   /* Colors - High-End Editorial Inspiration */
   --primary-color: #2C4C3B; /* Deep Forest Green */
   --primary-hover: #1D3528;

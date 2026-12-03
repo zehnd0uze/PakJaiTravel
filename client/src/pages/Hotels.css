@@ -23,7 +23,7 @@
   flex-wrap: wrap;
   gap: 20px;
   /* room under the title for the photo to fade out */
-  padding-bottom: 84px;
+  padding-bottom: 148px;
   margin-bottom: 4px;
 }
 
@@ -39,22 +39,8 @@
   width: 100vw;
   transform: translateX(-50%);
   background:
-    linear-gradient(
-      180deg,
-      rgba(250, 252, 250, 0) 0%,
-      rgba(250, 252, 250, 0) calc(100% - 92px),
-      rgba(250, 252, 250, 0.5) calc(100% - 54px),
-      rgba(250, 252, 250, 0.9) calc(100% - 22px),
-      var(--bg-color, #FAFCFA) 100%
-    ),
-    linear-gradient(
-      180deg,
-      rgba(15, 24, 19, 0.55) 0%,
-      rgba(15, 24, 19, 0.5) 40%,
-      rgba(15, 24, 19, 0.6) calc(100% - 100px),
-      rgba(15, 24, 19, 0.2) calc(100% - 50px),
-      rgba(15, 24, 19, 0) 100%
-    ),
+    var(--photo-fade),
+    var(--photo-scrim),
     url('/doiluangbg.jpg') center 55% / cover no-repeat;
   pointer-events: none;
 }

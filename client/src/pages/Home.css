@@ -766,13 +766,8 @@
        section below sit on one continuous surface instead of a hard edge */
     background-color: var(--bg-color, #fafcfa);
     background-image:
-      linear-gradient(180deg,
-        rgba(250, 252, 250, 0) 0%,
-        rgba(250, 252, 250, 0) 52%,
-        rgba(250, 252, 250, 0.55) 70%,
-        rgba(250, 252, 250, 0.92) 84%,
-        var(--bg-color, #fafcfa) 100%),
-      linear-gradient(180deg, rgba(20, 36, 27, 0.6) 0%, rgba(20, 36, 27, 0.32) 40%, rgba(20, 36, 27, 0.18) 62%, rgba(20, 36, 27, 0) 82%),
+      var(--photo-fade),
+      var(--photo-scrim),
       url('/doiluangbg.jpg');
     background-size: 100% 100%, 100% 100%, cover;
     background-position: center, center, center 30%;

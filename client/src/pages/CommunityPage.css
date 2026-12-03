@@ -29,7 +29,7 @@
   gap: 32px;
   align-items: center;
   /* room under the composer for the photo to fade out */
-  padding-bottom: 88px;
+  padding-bottom: 152px;
   margin-bottom: -48px;
 }
 
@@ -45,22 +45,8 @@
   width: 100vw;
   transform: translateX(-50%);
   background:
-    linear-gradient(
-      180deg,
-      rgba(250, 252, 250, 0) 0%,
-      rgba(250, 252, 250, 0) calc(100% - 96px),
-      rgba(250, 252, 250, 0.5) calc(100% - 56px),
-      rgba(250, 252, 250, 0.9) calc(100% - 22px),
-      var(--bg-color, #FAFCFA) 100%
-    ),
-    linear-gradient(
-      180deg,
-      rgba(15, 24, 19, 0.55) 0%,
-      rgba(15, 24, 19, 0.5) 40%,
-      rgba(15, 24, 19, 0.62) calc(100% - 104px),
-      rgba(15, 24, 19, 0.2) calc(100% - 52px),
-      rgba(15, 24, 19, 0) 100%
-    ),
+    var(--photo-fade),
+    var(--photo-scrim),
     url('/assets/hero-bg.jpg') center 38% / cover no-repeat;
   pointer-events: none;
 }

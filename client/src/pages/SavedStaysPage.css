@@ -9,23 +9,45 @@
 }
 
 .saved-header {
+  position: relative;
+  isolation: isolate;
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
   gap: 20px;
   flex-wrap: wrap;
-  margin-bottom: 32px;
+  /* room under the title for the photo to fade out */
+  padding-bottom: 148px;
+  margin-bottom: 8px;
+}
+
+/* Full-bleed photo behind the header: dimmed for white text, then it
+   dissolves into the page colour so the saved stays continue without an edge */
+.saved-header::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  top: -160px;
+  bottom: 0;
+  left: 50%;
+  width: 100vw;
+  transform: translateX(-50%);
+  background:
+    var(--photo-fade),
+    var(--photo-scrim),
+    url('/assets/hero-bg.jpg') center 72% / cover no-repeat;
+  pointer-events: none;
 }
 
 .saved-header h1 {
   margin: 0 0 6px;
   font-size: clamp(1.8rem, 3vw, 2.3rem);
-  color: #16261E;
+  color: #FFFFFF;
 }
 
 .saved-header p {
   margin: 0;
-  color: #5C6D63;
+  color: rgba(255, 255, 255, 0.84);
   font-size: 0.96rem;
 }
 
@@ -38,8 +60,8 @@
 .saved-count-pill {
   padding: 6px 14px;
   border-radius: 999px;
-  background: rgba(44, 76, 59, 0.08);
-  color: #2C4C3B;
+  background: rgba(255, 255, 255, 0.16);
+  color: #FFFFFF;
   font-size: 0.85rem;
   font-weight: 600;
 }
@@ -47,7 +69,7 @@
 .saved-clear-btn {
   border: none;
   background: transparent;
-  color: #8A5A44;
+  color: rgba(255, 255, 255, 0.84);
   font-size: 0.85rem;
   font-weight: 600;
   cursor: pointer;
@@ -286,7 +308,7 @@
     flex-direction: column;
     align-items: flex-start;
     gap: 12px;
-    margin-bottom: 24px;
+    margin-bottom: 4px;
   }
 
   .saved-grid {
