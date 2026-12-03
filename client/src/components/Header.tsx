@@ -18,7 +18,7 @@ export const Header: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
   // Pages whose top section is a photo: the bar stays transparent until scroll
-  const isHomePage = ['/', '/profile', '/community'].includes(location.pathname);
+  const isHomePage = ['/', '/profile', '/community', '/hotels'].includes(location.pathname);
   // Stay detail pages open on a full-bleed photo on mobile; the bar sits on it until scrolled
   const isStayDetail = /^\/hotels\/[^/]+$/.test(location.pathname);
   const menuRef = useRef<HTMLDivElement>(null);
