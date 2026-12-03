@@ -371,23 +371,23 @@ export const Header: React.FC = () => {
             <button 
               className="nav-link lang-btn" 
               onClick={toggleLanguage} 
-              style={{ marginRight: '1.5rem', background: 'none', border: 'none', cursor: 'pointer', fontFamily: 'var(--font-heading)', fontWeight: 700, fontSize: '0.9rem', color: 'inherit' }}
+              style={{ marginRight: '1.5rem', background: 'none', border: 'none', cursor: 'pointer', fontFamily: 'var(--font-heading)', fontWeight: 500, fontSize: '0.875rem', color: 'inherit' }}
               title="Toggle Language"
             >
               {i18n.language.startsWith('th') ? 'EN' : 'TH'}
             </button>
-            <Link to="/community" className="nav-link" style={{ marginRight: '1.5rem', letterSpacing: '0.05em', textTransform: 'uppercase', fontSize: '0.8rem' }}>
+            <Link to="/community" className="nav-link" style={{ marginRight: '1.5rem', fontSize: '0.875rem', fontWeight: 500 }}>
               {t('header.journal')}
             </Link>
             {savedCount > 0 && (
-              <Link to="/saved" className="nav-link" style={{ marginRight: '1.5rem', fontSize: '0.82rem', fontWeight: 600 }}>
+              <Link to="/saved" className="nav-link" style={{ marginRight: '1.5rem', fontSize: '0.875rem', fontWeight: 500 }}>
                 {t('saved.title')} ({savedCount})
               </Link>
             )}
             <Link 
               to={user?.role === 'host' ? "/dashboard?new=1" : "/become-host"} 
               className="nav-link host-link" 
-              style={{ marginRight: '1.5rem', letterSpacing: '0.05em', textTransform: 'uppercase', fontSize: '0.8rem', fontWeight: '600' }}
+              style={{ marginRight: '1.5rem', fontSize: '0.875rem', fontWeight: 500 }}
             >
               {user?.role === 'host' ? t('header.addListing') : t('header.listProperty')}
             </Link>

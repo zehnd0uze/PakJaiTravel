@@ -1,19 +1,17 @@
 .verified-badge {
   display: inline-flex;
   align-items: center;
-  background-color: #E0F2F1;
-  color: #00796B;
+  background-color: rgba(44, 76, 59, 0.08);
+  color: var(--primary-color);
   padding: 4px 10px;
-  border-radius: var(--radius-full);
+  border-radius: 6px;
   font-size: 0.75rem;
-  font-weight: 700;
-  box-shadow: 0 2px 4px rgba(5, 176, 166, 0.15);
-  border: 1px solid #B2DFDB;
+  font-weight: 500;
   cursor: help;
 }
 
 .verified-icon {
-  background-color: #00796B;
+  background-color: var(--primary-color);
   color: #fff;
   border-radius: 50%;
   width: 14px;
@@ -26,6 +24,5 @@
 }
 
 .verified-text {
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
+  white-space: nowrap;
 }

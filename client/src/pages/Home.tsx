@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useRef } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '../utils/supabase';
 import { useTranslation } from 'react-i18next';
@@ -42,19 +42,6 @@ interface JournalPreview {
   likesCount: number;
 }
 
-type AtmosphereMode = 'dawn' | 'daylight' | 'starlight';
-
-const ATMOSPHERE_MODES: {
-  id: AtmosphereMode;
-  labelKey: string;
-  temp: string;
-  condKey: string;
-}[] = [
-    { id: 'dawn', labelKey: 'home.atmosphere.dawnLabel', temp: '16°C', condKey: 'home.atmosphere.dawnCond' },
-    { id: 'daylight', labelKey: 'home.atmosphere.daylightLabel', temp: '23°C', condKey: 'home.atmosphere.daylightCond' },
-    { id: 'starlight', labelKey: 'home.atmosphere.starlightLabel', temp: '13°C', condKey: 'home.atmosphere.starlightCond' },
-  ];
-
 const MARQUEE_MOMENTS = [
   { titleKey: 'home.moments.doiLuangTitle', tagKey: 'home.moments.doiLuangTag', query: 'Chiang Dao', img: '/doiluangbg.jpg' },
   { titleKey: 'home.moments.mistyTitle', tagKey: 'home.moments.mistyTag', query: 'Homestay', img: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=600&q=80' },
@@ -71,30 +58,9 @@ export const Home: React.FC = () => {
   const [journalPosts, setJournalPosts] = useState<JournalPreview[]>([]);
   const [loading, setLoading] = useState(true);
 
-  const [atmosphere, setAtmosphere] = useState<AtmosphereMode>('dawn');
   const [selectedMood, setSelectedMood] = useState<string>('all');
   const [sortBy, setSortBy] = useState<'recommended' | 'price_asc' | 'rating'>('recommended');
   const [mobileQuery, setMobileQuery] = useState('');
-
-  const heroRef = useRef<HTMLElement>(null);
-
-  // Subtle interactive 3D mouse parallax on the Hero stage
-  const handleHeroMouseMove = (e: React.MouseEvent<HTMLElement>) => {
-    const el = heroRef.current;
-    if (!el) return;
-    const rect = el.getBoundingClientRect();
-    const x = (e.clientX - rect.left) / rect.width - 0.5;
-    const y = (e.clientY - rect.top) / rect.height - 0.5;
-    el.style.setProperty('--mx', `${(x * 18).toFixed(2)}px`);
-    el.style.setProperty('--my', `${(y * 12).toFixed(2)}px`);
-  };
-
-  const handleHeroMouseLeave = () => {
-    const el = heroRef.current;
-    if (!el) return;
-    el.style.setProperty('--mx', '0px');
-    el.style.setProperty('--my', '0px');
-  };
 
   useEffect(() => {
     const fetchProperties = async () => {
@@ -200,7 +166,6 @@ export const Home: React.FC = () => {
     .slice(0, 6);
 
   const featuredStay = properties[0];
-  const activeAtmoObj = ATMOSPHERE_MODES.find(m => m.id === atmosphere) || ATMOSPHERE_MODES[0];
 
   // Combine verified stays + curated destinations for the calm destination strip (no duplicate loop)
   const filmstripItems = useMemo(() => {
@@ -248,7 +213,7 @@ export const Home: React.FC = () => {
           </div>
 
           <form className="msc-search" onSubmit={handleMobileSearch}>
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="#9aa5a0" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
               <path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0016 9.5 6.5 6.5 0 109.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z" />
             </svg>
             <input
@@ -267,14 +232,14 @@ export const Home: React.FC = () => {
 
           <div className="msc-meta" onClick={() => navigate('/hotels')} role="button" tabIndex={0}>
             <div className="msc-meta-item">
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="#2C4C3B" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
                 <path d="M17 12h-5v5h5v-5zM16 1v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19a2 2 0 002 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2h-1V1h-2zm3 18H5V8h14v11z" />
               </svg>
               <span>{t('home.mobileSearch.anyDate')}</span>
             </div>
             <div className="msc-divider"></div>
             <div className="msc-meta-item">
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="#2C4C3B" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
                 <path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z" />
               </svg>
               <span>{t('home.mobileSearch.anyGuest')}</span>
@@ -303,7 +268,7 @@ export const Home: React.FC = () => {
                   <span className="promo-loc">{prop.location}</span>
                   <span className="promo-price">
                     {formatPrice(prop)}
-                    <em> /{t('home.promo.perNight')}</em>
+                    <span> /{t('home.promo.perNight')}</span>
                   </span>
                 </div>
               </div>
@@ -312,51 +277,26 @@ export const Home: React.FC = () => {
         </section>
       )}
 
-      {/* ══════════════════════════════════════════════════════════
-          DESKTOP HERO — Borderless Living Panorama with Parallax,
-          Drifting Mountain Mist, Fireflies & Atmosphere Switcher
-      ══════════════════════════════════════════════════════════ */}
-      <section
-        ref={heroRef}
-        className={`hero luxury-hero atmo-${atmosphere}`}
-        onMouseMove={handleHeroMouseMove}
-        onMouseLeave={handleHeroMouseLeave}
-      >
+      {/* ── Desktop hero: Doi Luang photo, headline, live Chiang Dao weather ── */}
+      <section className="hero luxury-hero">
         <div className="hero-stage">
-          {/* Parallax Mountain Layer */}
-          <div className="hero-photo active">
+          <div className="hero-photo">
             <img src="/doiluangbg.jpg" alt="Doi Luang Chiang Dao" fetchPriority="high" />
           </div>
-
-          {/* Animated Drifting Mist Clouds */}
-          <div className="hero-mist-container" aria-hidden="true">
-            <div className="mist-band mist-band-1" />
-            <div className="mist-band mist-band-2" />
-          </div>
-
-          {/* Floating Golden Sun-Motes / Starlight Fireflies */}
-          <div className="hero-particles" aria-hidden="true">
-            {Array.from({ length: 12 }).map((_, idx) => (
-              <span key={idx} className={`hero-mote mote-${idx + 1}`} />
-            ))}
-          </div>
-
-          {/* Seamless Bottom Mist Melt into Page Background */}
-          <div className="hero-bottom-melt" aria-hidden="true" />
 
           <div className="hero-stage-inner">
             <div className="hero-copy">
               <h1 className="hero-title">
-                <span className="hero-title-reveal">{t('home.hero.titlePart1')}</span>{' '}
-                <em className="hero-title-place">{t('home.hero.titlePart2')}</em>
+                {t('home.hero.titlePart1')}{' '}
+                <span className="hero-title-place">{t('home.hero.titlePart2')}</span>
               </h1>
               <p className="hero-lede">{t('home.hero.description')}</p>
 
               <div className="hero-actions">
                 <button className="hero-cta" onClick={() => navigate('/hotels')}>
                   <span>{t('home.hero.exploreBtn')}</span>
-                  <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
-                    <path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6z" />
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M5 12h14M13 6l6 6-6 6" />
                   </svg>
                 </button>
                 <button className="hero-link" onClick={() => navigate('/community')}>
@@ -365,63 +305,52 @@ export const Home: React.FC = () => {
               </div>
             </div>
 
-            {/* Right Interactive Stack: Atmosphere Switcher + Floating Stay Pill */}
             <div className="hero-right-dock">
-              {/* Live Chiang Dao Weather & Atmosphere Switcher */}
-              <div className="atmo-widget" role="group" aria-label={t('home.atmosphere.place')}>
-                <div className="atmo-status-line">
-                  <span className="atmo-temp">
-                    {liveWeather ? `${liveWeather.temp}°C` : activeAtmoObj.temp}
-                  </span>
-                  <span className="atmo-cond">
-                    {t('home.atmosphere.place')} ·{' '}
-                    {liveWeather
-                      ? `${t(weatherCodeToKey(liveWeather.weatherCode))} · ${t(`weather.mist${liveWeather.mistChance.charAt(0).toUpperCase() + liveWeather.mistChance.slice(1)}`)}`
-                      : t(activeAtmoObj.condKey)}
-                  </span>
-                </div>
-
-                {liveWeather && liveWeather.daily.length > 0 && (
-                  <div className="atmo-forecast-row" aria-label={t('weather.liveLabel')}>
-                    {liveWeather.daily.map((day, idx) => (
-                      <div key={day.date} className="atmo-forecast-day">
-                        <span className="afd-label">
-                          {idx === 0 ? t('weather.today') : idx === 1 ? t('weather.tomorrow') : t('weather.dayAfter')}
-                        </span>
-                        <span className="afd-temps">{day.tempMin}°–{day.tempMax}°</span>
-                        <span className="afd-rain">{t('weather.rainChance', { value: day.rainProb })}</span>
-                      </div>
-                    ))}
+              {liveWeather && (
+                <div className="atmo-widget" role="group" aria-label={t('weather.liveLabel')}>
+                  <div className="atmo-status-line">
+                    <span className="atmo-place">
+                      <span className="atmo-live-dot" aria-hidden="true" />
+                      {t('home.atmosphere.place')}
+                    </span>
+                    <span className="atmo-temp">{liveWeather.temp}°C</span>
                   </div>
-                )}
+                  <p className="atmo-cond">
+                    {t(weatherCodeToKey(liveWeather.weatherCode))} · {t(`weather.mist${liveWeather.mistChance.charAt(0).toUpperCase() + liveWeather.mistChance.slice(1)}`)}
+                  </p>
 
-                <div className="atmo-Segmented">
-                  {ATMOSPHERE_MODES.map((m) => (
-                    <button
-                      key={m.id}
-                      type="button"
-                      className={`atmo-btn ${atmosphere === m.id ? 'active' : ''}`}
-                      onClick={() => setAtmosphere(m.id)}
-                    >
-                      {t(m.labelKey)}
-                    </button>
-                  ))}
+                  {liveWeather.daily.length > 0 && (
+                    <div className="atmo-forecast-row">
+                      {liveWeather.daily.map((day, idx) => (
+                        <div key={day.date} className="atmo-forecast-day">
+                          <span className="afd-label">
+                            {idx === 0 ? t('weather.today') : idx === 1 ? t('weather.tomorrow') : t('weather.dayAfter')}
+                          </span>
+                          <span className="afd-temps">{day.tempMin}°–{day.tempMax}°</span>
+                          <span className="afd-rain">{t('weather.rainChance', { value: day.rainProb })}</span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </div>
-              </div>
+              )}
 
               {featuredStay && (
-                <div
+                <button
+                  type="button"
                   className="mh-featured-pill"
                   onClick={() => navigate(`/hotels/${featuredStay.id}`)}
                 >
-                  <img src={featuredStay.imageUrl} alt={featuredStay.name} />
-                  <div className="mh-pill-text">
+                  <img src={featuredStay.imageUrl} alt="" />
+                  <span className="mh-pill-text">
                     <span className="mh-pill-kicker">{featuredStay.type || t('home.hero.featuredStay')}</span>
                     <strong>{featuredStay.name}</strong>
                     <span>{formatPrice(featuredStay)} {t('common.perNight')}</span>
-                  </div>
-                  <span className="mh-pill-arrow" aria-hidden="true">↗</span>
-                </div>
+                  </span>
+                  <svg className="mh-pill-arrow" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M7 17L17 7M8 7h9v9" />
+                  </svg>
+                </button>
               )}
             </div>
           </div>
@@ -429,7 +358,7 @@ export const Home: React.FC = () => {
       </section>
 
       {/* ══════════════════════════════════════════════════════════
-          GLIDING FILMSTRIP MARQUEE — Continuous Motion Ribbon
+          DESTINATION STRIP
       ══════════════════════════════════════════════════════════ */}
       <section className="gliding-ribbon-section" aria-label="Discover Chiang Dao moments">
         <div className="gliding-track">
@@ -452,7 +381,7 @@ export const Home: React.FC = () => {
       </section>
 
       {/* ══════════════════════════════════════════════════════════
-          THE COLLECTION — Borderless Filter Bar + Modern Stays Grid
+          STAYS GRID
       ══════════════════════════════════════════════════════════ */}
       <section className="collection-section">
         <div className="container">
@@ -506,7 +435,7 @@ export const Home: React.FC = () => {
           </div>
 
           <button className="mobile-see-all" onClick={() => navigate('/hotels')}>
-            {t('home.seeAll')} <span aria-hidden="true">›</span>
+            {t('home.seeAll')}
           </button>
 
           {loading ? (
@@ -518,7 +447,7 @@ export const Home: React.FC = () => {
                   key={prop.id}
                   stayId={prop.id}
                   title={prop.name}
-                  subtitle={`${prop.type} • ${(prop.features || []).slice(0, 2).join(' • ') || prop.location || 'Local Stay'}`}
+                  subtitle={`${prop.type} · ${(prop.features || []).slice(0, 2).join(' · ') || prop.location || 'Local stay'}`}
                   image={prop.imageUrl || '/assets/placeholder-hotel.jpg'}
                   price={`฿${Number(prop.pricePerNight || prop.price_per_night || prop.price || 0).toLocaleString()}`}
                   priceType={prop.price_type || prop.priceType as any}
@@ -534,12 +463,12 @@ export const Home: React.FC = () => {
       </section>
 
       {/* ══════════════════════════════════════════════════════════
-          CHIANG DAO VALLEY ATLAS — Editorial Topographic Art Map
+          CHIANG DAO MAP
       ══════════════════════════════════════════════════════════ */}
       <ChiangDaoArtMap properties={properties as any} loading={loading} />
 
       {/* ══════════════════════════════════════════════════════════
-          CURATOR'S SPOTLIGHT — Calm Editorial Split Feature
+          SPOTLIGHT
       ══════════════════════════════════════════════════════════ */}
       {!loading && featuredStay && (
         <section className="curator-split-section">
@@ -600,7 +529,7 @@ export const Home: React.FC = () => {
       )}
 
       {/* ══════════════════════════════════════════════════════════
-          COMMUNITY JOURNAL — Real Traveler Photography
+          COMMUNITY JOURNAL
       ══════════════════════════════════════════════════════════ */}
       {journalPosts.length > 0 && (
         <section className="home-journal-section">

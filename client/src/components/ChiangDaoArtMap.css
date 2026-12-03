@@ -12,10 +12,8 @@
 }
 
 .cd-map-header .section-heading em {
-  font-family: 'Instrument Serif', Georgia, serif;
-  font-style: italic;
-  font-weight: 400;
-  color: #2C4C3B;
+  font-style: normal;
+  color: var(--primary-color);
 }
 
 /* ── Area chips ── */
