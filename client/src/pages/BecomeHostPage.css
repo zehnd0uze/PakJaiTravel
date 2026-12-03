@@ -1,39 +1,44 @@
 .become-host-page {
-  padding-top: 80px;
+  padding-top: 0;
 }
 
+/* Photo behind the whole hero (under the transparent top bar), dimmed for
+   white text, then faded into the page so the steps follow without an edge */
 .bh-hero {
-  background: white;
-  padding: 120px 0 80px;
+  background:
+    var(--photo-fade),
+    var(--photo-scrim),
+    url('/doiluangbg.jpg') center 40% / cover no-repeat;
+  background-color: var(--bg-color, #FAFCFA);
+  padding: 176px 0 184px;
   text-align: center;
+  color: #fff;
 }
 
 .bh-overline {
   display: block;
-  font-size: 0.9rem;
-  letter-spacing: 0.2rem;
-  text-transform: uppercase;
-  color: var(--accent-color);
-  margin-bottom: 24px;
-  font-weight: 600;
+  font-size: 0.95rem;
+  color: rgba(255, 255, 255, 0.8);
+  margin-bottom: 20px;
+  font-weight: 500;
 }
 
 .bh-hero h1 {
   font-family: 'Outfit', sans-serif;
   font-size: 4rem;
   line-height: 1.1;
-  color: #1a1a1a;
+  color: #FFFFFF;
   margin-bottom: 32px;
 }
 
 .bh-hero h1 span {
-  color: var(--primary-color);
+  color: #F4E9D8;
   font-style: italic;
 }
 
 .bh-lead {
   font-size: 1.25rem;
-  color: #666;
+  color: rgba(255, 255, 255, 0.84);
   max-width: 600px;
   margin: 0 auto 48px;
   font-weight: 300;
@@ -69,7 +74,7 @@
 .bh-secondary-link {
   background: none;
   border: none;
-  color: var(--primary-color);
+  color: #FFFFFF;
   font-weight: 600;
   font-size: 0.95rem;
   cursor: pointer;
@@ -94,11 +99,11 @@
   align-items: center;
   gap: 8px;
   font-size: 0.95rem;
-  color: #555;
-  background: #f8faf9;
+  color: #FFFFFF;
+  background: rgba(255, 255, 255, 0.14);
   padding: 8px 18px;
   border-radius: 20px;
-  border: 1px solid #eef2f0;
+  border: none;
 }
 
 .badge-icon {
@@ -172,7 +177,33 @@
 }
 
 @media (max-width: 768px) {
-  .bh-hero { padding: 60px 0 40px; }
+  .bh-hero { padding: calc(112px + env(safe-area-inset-top)) 0 176px; }
+  .bh-badges { gap: 8px; margin-top: 8px; }
+  .bh-badge-item { font-size: 0.875rem; padding: 6px 14px; }
+
+  /* Steps sit straight on the page: no white cards, number beside the text */
+  .bh-steps { gap: 0; margin-top: -24px; }
+  .bh-step-card {
+    display: grid;
+    grid-template-columns: 40px minmax(0, 1fr);
+    column-gap: 12px;
+    padding: 20px 0;
+    background: transparent;
+    border-radius: 0;
+    border-bottom: 1px solid rgba(26, 38, 30, 0.08);
+  }
+  .bh-step-card:last-child { border-bottom: none; }
+  .bh-step-card:hover { background: transparent; box-shadow: none; transform: none; }
+  .step-num {
+    grid-row: 1 / span 2;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--primary-color);
+    margin: 3px 0 0;
+    font-variant-numeric: tabular-nums;
+  }
+  .bh-step-card h3 { font-size: 1.125rem; margin: 0 0 6px; }
+  .bh-step-card p { margin: 0; font-size: 0.9375rem; }
   .bh-hero h1 { font-size: 2.2rem; }
   .bh-quote { padding: 40px 20px; margin: 0 auto 60px; }
   .bh-quote blockquote { font-size: 1.5rem; }
@@ -183,11 +214,4 @@
   .bh-hero h1 { font-size: 1.8rem; }
   .bh-lead { font-size: 1rem; margin-bottom: 32px; }
   .bh-step-card { padding: 24px; }
-}
-
-/* Solid green mobile app bar — tighten the gap under it */
-@media (max-width: 768px) {
-  .become-host-page {
-    padding-top: calc(72px + env(safe-area-inset-top));
-  }
 }
