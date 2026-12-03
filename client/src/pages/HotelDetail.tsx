@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { supabase } from '../utils/supabase';
 import { VerifiedBadge } from '../components/VerifiedBadge';
@@ -56,6 +56,7 @@ export const HotelDetail: React.FC = () => {
   const { user } = useAuth();
   const { isSaved, toggleSaved } = useSavedStays();
   const [selectedImage, setSelectedImage] = useState(0);
+  const swipeRef = useRef<HTMLDivElement>(null);
   const [hotel, setHotel] = useState<Hotel | null>(null);
   const [loading, setLoading] = useState(true);
   const [showClaimModal, setShowClaimModal] = useState(false);
@@ -244,6 +245,43 @@ export const HotelDetail: React.FC = () => {
         <span className="breadcrumb-current">{hotel.name}</span>
       </div>
 
+      {/* Mobile: full-bleed swipeable photos under the top bar */}
+      {images.length > 0 && (
+        <section className="detail-swipe" aria-label={hotel.name}>
+          <div
+            className="detail-swipe-track"
+            ref={swipeRef}
+            onScroll={e => {
+              const el = e.currentTarget;
+              const i = Math.round(el.scrollLeft / el.clientWidth);
+              if (i !== selectedImage) setSelectedImage(i);
+            }}
+          >
+            {images.map((img, i) => (
+              <img
+                key={i}
+                src={img}
+                alt={`${hotel.name} — ${i + 1}`}
+                className="detail-swipe-img"
+                loading={i === 0 ? 'eager' : 'lazy'}
+              />
+            ))}
+          </div>
+          {images.length > 1 && (
+            <>
+              {images.length <= 8 && (
+                <div className="detail-swipe-dots" aria-hidden="true">
+                  {images.map((_, i) => (
+                    <span key={i} className={i === selectedImage ? 'is-active' : ''} />
+                  ))}
+                </div>
+              )}
+              <span className="detail-swipe-count">{selectedImage + 1} / {images.length}</span>
+            </>
+          )}
+        </section>
+      )}
+
       {/* Photo Gallery */}
       {images.length > 0 && (
         <section className="detail-gallery container">
@@ -281,7 +319,13 @@ export const HotelDetail: React.FC = () => {
               <div>
                 <span className="detail-type-badge">{hotel.type}</span>
                 <h1 className="detail-title">{hotel.name}</h1>
-                <p className="detail-location">{hotel.location}</p>
+                <p className="detail-location">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z" />
+                    <circle cx="12" cy="9.5" r="2.5" />
+                  </svg>
+                  {hotel.location}
+                </p>
               </div>
               {hotel.reviews > 0 && hotel.rating > 0 ? (
                 <div className="detail-rating-block">
@@ -298,11 +342,9 @@ export const HotelDetail: React.FC = () => {
                   </div>
                 </div>
               ) : (
-                <div className="detail-rating-block new-property" style={{ display: 'flex', alignItems: 'center' }}>
-                  <span className="detail-rating-score" style={{ fontSize: '1rem', padding: '6px 12px', background: 'var(--primary-color)', color: 'white', borderRadius: '8px', fontWeight: 600 }}>{t('hotelDetail.newBadge')}</span>
-                  <div className="detail-rating-meta" style={{ marginLeft: '12px' }}>
-                    <span className="detail-rating-label" style={{ fontSize: '0.9rem', color: '#1a1a1a', fontWeight: 600 }}>{t('hotelDetail.noReviewsYet')}</span>
-                  </div>
+                <div className="detail-rating-block new-property">
+                  <span className="detail-new-chip">{t('hotelDetail.newBadge')}</span>
+                  <span className="detail-new-note">{t('hotelDetail.noReviewsYet')}</span>
                 </div>
               )}
             </div>
@@ -532,7 +574,7 @@ export const HotelDetail: React.FC = () => {
         </div>
 
         {/* Right column — booking sidebar */}
-        <aside className="detail-sidebar">
+        <aside className="detail-sidebar" id="stay-contact">
           <div className="sidebar-card">
             <div className="sidebar-price">
               <span className="price-label">{t('hotelDetail.from')}</span>
@@ -665,6 +707,22 @@ export const HotelDetail: React.FC = () => {
             )}
           </div>
         </aside>
+      </div>
+
+      {/* Mobile: sticky price + contact bar above the bottom nav */}
+      <div className="detail-mobile-cta">
+        <div className="dmc-price">
+          <span className="dmc-from">{t('hotelDetail.from')}</span>
+          <strong>฿{hotel.pricePerNight.toLocaleString()}</strong>
+          <span className="dmc-unit">{hotel.priceType === 'per_person' ? t('common.perPerson') : t('common.perNight')}</span>
+        </div>
+        <button
+          type="button"
+          className="dmc-btn"
+          onClick={() => document.getElementById('stay-contact')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+        >
+          {t('hotelDetail.contactStay')}
+        </button>
       </div>
 
       {/* Claim Property Modal */}

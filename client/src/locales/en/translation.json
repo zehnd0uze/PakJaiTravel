@@ -145,8 +145,7 @@
       "rights": "© 2026 Pakjai Travel. All rights reserved."
     },
     "mobileSearch": {
-      "anyDate": "Any date",
-      "anyGuest": "Add guests",
+      "areasLabel": "Areas in Chiang Dao",
       "nature": "Nature",
       "cafe": "Cafe",
       "community": "Journal"
@@ -271,7 +270,8 @@
     "listedAccountName": "Transfer Account Name",
     "verifiedPhone": "Verified Host Phone",
     "listedPhone": "Host Contact Phone",
-    "antiScamTip": "Fake homestay pages are common in Chiang Dao. Always confirm the bank account name and phone number match above before sending any deposit."
+    "antiScamTip": "Fake homestay pages are common in Chiang Dao. Always confirm the bank account name and phone number match above before sending any deposit.",
+    "contactStay": "Contact this stay"
   },
   "practical": {
     "accessLabel": "Road Access",

@@ -876,31 +876,52 @@
     cursor: pointer;
   }
 
-  .msc-meta {
+  .msc-areas {
     display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 12px 4px 0;
-    cursor: pointer;
-  }
-
-  .msc-meta-item {
-    flex: 1;
-    display: flex;
-    align-items: center;
+    flex-direction: column;
     gap: 8px;
-    font-family: var(--font-body);
-    font-size: 0.85rem;
-    color: var(--text-secondary);
-    white-space: nowrap;
-    overflow: hidden;
+    margin-top: 16px;
   }
 
-  .msc-divider {
-    width: 1px;
-    height: 18px;
-    background: #e4e8e5;
+  .msc-areas-label {
+    font-family: var(--font-body);
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+  }
+
+  .msc-area-chips {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin: 0 -16px;
+    padding: 0 16px;
+  }
+
+  .msc-area-chips::-webkit-scrollbar {
+    display: none;
+  }
+
+  .msc-area-chip {
     flex-shrink: 0;
+    height: 32px;
+    padding: 0 12px;
+    border-radius: 8px;
+    background: rgba(44, 76, 59, 0.06);
+    font-family: var(--font-body);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--primary-color);
+    white-space: nowrap;
+  }
+
+  .msc-area-chip:active {
+    background: rgba(44, 76, 59, 0.12);
+  }
+
+  .msc-area-chip:focus-visible {
+    outline: 2px solid var(--primary-color);
+    outline-offset: 2px;
   }
 
   .mobile-promo-section {

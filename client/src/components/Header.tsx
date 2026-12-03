@@ -18,6 +18,8 @@ export const Header: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const isHomePage = location.pathname === '/' || location.pathname === '/profile';
+  // Stay detail pages open on a full-bleed photo on mobile; the bar sits on it until scrolled
+  const isStayDetail = /^\/hotels\/[^/]+$/.test(location.pathname);
   const menuRef = useRef<HTMLDivElement>(null);
   const searchRef = useRef<HTMLDivElement>(null);
 
@@ -228,8 +230,22 @@ export const Header: React.FC = () => {
     }, 150);
   };
 
+  const isThai = i18n.language.startsWith('th');
+  const langSwitch = (
+    <button
+      type="button"
+      className="lang-switch"
+      onClick={toggleLanguage}
+      aria-label={isThai ? 'Switch to English' : 'เปลี่ยนเป็นภาษาไทย'}
+    >
+      <span className={`lang-switch-opt${isThai ? ' is-current' : ''}`}>TH</span>
+      <span className="lang-switch-sep" aria-hidden="true">/</span>
+      <span className={`lang-switch-opt${!isThai ? ' is-current' : ''}`}>EN</span>
+    </button>
+  );
+
   return (
-    <header className={`header ${scrolled || !isHomePage ? 'header-scrolled glass-panel' : ''}`}>
+    <header className={`header ${scrolled || !isHomePage ? 'header-scrolled glass-panel' : ''}${isStayDetail && !scrolled ? ' header-over-photo' : ''}`}>
 
       {/* ── Mobile-only app bar (Trip.com-style) ── */}
       <div className={`mobile-top-bar ${stickySearch ? 'compact' : ''}`}>
@@ -263,16 +279,7 @@ export const Header: React.FC = () => {
         </form>
 
         <div className="mobile-top-actions">
-          <button
-            className="mobile-lang-toggle"
-            onClick={toggleLanguage}
-            title="Toggle Language"
-          >
-            <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true">
-              <path d="M12.87 15.07l-2.54-2.51.03-.03A17.52 17.52 0 0014.07 6H17V4h-7V2H8v2H1v2h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11.76-2.04zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2l-4.5-12zm-2.62 7l1.62-4.33L19.12 17h-3.24z"/>
-            </svg>
-            {i18n.language.startsWith('th') ? 'EN' : 'TH'}
-          </button>
+          {langSwitch}
 
           {user ? (
             <button
@@ -355,14 +362,7 @@ export const Header: React.FC = () => {
         {/* Desktop right: nav link + auth */}
         <div className="header-right-desktop">
           <div className="auth-actions">
-            <button 
-              className="nav-link lang-btn" 
-              onClick={toggleLanguage} 
-              style={{ marginRight: '1.5rem', background: 'none', border: 'none', cursor: 'pointer', fontFamily: 'var(--font-heading)', fontWeight: 500, fontSize: '0.875rem', color: 'inherit' }}
-              title="Toggle Language"
-            >
-              {i18n.language.startsWith('th') ? 'EN' : 'TH'}
-            </button>
+            <span style={{ marginRight: '1.25rem', display: 'inline-flex' }}>{langSwitch}</span>
             <Link to="/community" className="nav-link" style={{ marginRight: '1.5rem', fontSize: '0.875rem', fontWeight: 500 }}>
               {t('header.journal')}
             </Link>

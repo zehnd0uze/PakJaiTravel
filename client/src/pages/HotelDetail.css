@@ -810,3 +810,237 @@
   color: #5C6D63;
   line-height: 1.5;
 }
+
+/* ══════════════════════════════════════════════════════════
+   Quieter shared details (all sizes)
+══════════════════════════════════════════════════════════ */
+.detail-type-badge {
+  font-weight: 500;
+  text-transform: none;
+  letter-spacing: 0;
+  background: rgba(44, 76, 59, 0.08);
+  border-radius: 6px;
+}
+
+.detail-title {
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.detail-location {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.detail-rating-score,
+.host-avatar {
+  background: var(--primary-color);
+}
+
+.detail-rating-block.new-property {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.detail-new-chip {
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: rgba(194, 112, 78, 0.12);
+  color: #A85A3A;
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+.detail-new-note {
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+}
+
+.gallery-thumb.active {
+  box-shadow: none;
+}
+
+/* Mobile-only pieces are hidden on larger screens */
+.detail-swipe,
+.detail-mobile-cta {
+  display: none;
+}
+
+/* ══════════════════════════════════════════════════════════
+   MOBILE — full-bleed photo, details on a sheet, sticky contact
+══════════════════════════════════════════════════════════ */
+@media (max-width: 768px) {
+  .hotel-detail-page {
+    padding-top: 0;
+    padding-bottom: calc(72px + 58px + env(safe-area-inset-bottom));
+  }
+
+  .detail-breadcrumb,
+  .detail-gallery {
+    display: none;
+  }
+
+  /* Swipeable photo, edge to edge, behind the top bar */
+  .detail-swipe {
+    display: block;
+    position: relative;
+    background: #14241B;
+  }
+
+  .detail-swipe-track {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .detail-swipe-track::-webkit-scrollbar {
+    display: none;
+  }
+
+  .detail-swipe-img {
+    flex: 0 0 100%;
+    width: 100%;
+    height: min(64vh, 520px);
+    object-fit: cover;
+    scroll-snap-align: start;
+    display: block;
+  }
+
+  .detail-swipe-dots {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 40px;
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    pointer-events: none;
+  }
+
+  .detail-swipe-dots span {
+    width: 6px;
+    height: 6px;
+    border-radius: 3px;
+    background: rgba(255, 255, 255, 0.55);
+    transition: width 0.2s ease, background-color 0.2s ease;
+  }
+
+  .detail-swipe-dots span.is-active {
+    width: 16px;
+    background: #ffffff;
+  }
+
+  .detail-swipe-count {
+    position: absolute;
+    right: 16px;
+    bottom: 36px;
+    padding: 2px 8px;
+    border-radius: 6px;
+    background: rgba(14, 26, 20, 0.6);
+    color: #ffffff;
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Details slide up over the photo as a sheet */
+  .detail-content {
+    position: relative;
+    z-index: 1;
+    margin-top: -24px;
+    padding-top: 28px;
+    background: #ffffff;
+    border-radius: 24px 24px 0 0;
+  }
+
+  .detail-content::before {
+    content: '';
+    position: absolute;
+    top: 10px;
+    left: 50%;
+    width: 36px;
+    height: 4px;
+    margin-left: -18px;
+    border-radius: 2px;
+    background: rgba(26, 28, 26, 0.12);
+  }
+
+  .detail-header {
+    margin-bottom: 24px;
+  }
+
+  .detail-title {
+    font-size: 1.625rem;
+    line-height: 1.2;
+    margin-bottom: 4px;
+  }
+
+  .detail-section {
+    margin-bottom: 24px;
+    padding-bottom: 24px;
+  }
+
+  .detail-section h2 {
+    font-size: 1.125rem;
+    font-weight: 600;
+  }
+
+  /* Sticky price + contact bar, above the bottom nav */
+  .detail-mobile-cta {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: calc(58px + env(safe-area-inset-bottom));
+    z-index: 900;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 16px;
+    background: #ffffff;
+    border-top: 1px solid rgba(26, 28, 26, 0.08);
+  }
+
+  .dmc-price {
+    display: flex;
+    align-items: baseline;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  .dmc-from,
+  .dmc-unit {
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+  }
+
+  .dmc-price strong {
+    font-family: var(--font-heading);
+    font-size: 1.25rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-primary);
+  }
+
+  .dmc-btn {
+    flex-shrink: 0;
+    height: 44px;
+    padding: 0 20px;
+    border-radius: 10px;
+    background: #A85A3A;
+    color: #ffffff;
+    font-size: 0.9375rem;
+    font-weight: 500;
+  }
+
+  .dmc-btn:active {
+    transform: scale(0.98);
+  }
+
+  .detail-sidebar {
+    scroll-margin-top: 72px;
+  }
+}
