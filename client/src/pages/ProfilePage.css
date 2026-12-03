@@ -789,9 +789,94 @@
     background: var(--bg-color, #FAFCFA);
   }
 
-  /* Journals block keeps the same 16px edge as the rest of the app */
+  /* Journals header: title + count + new-journal pill on one row,
+     grid/feed switch as a full-width segmented control below */
   .ig-gallery-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
     padding: 0 16px;
+    margin-bottom: 16px;
+  }
+
+  .ig-gallery-title-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .ig-gallery-heading {
+    font-family: var(--font-heading);
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin: 0;
+  }
+
+  .ig-gallery-count {
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: rgba(44, 76, 59, 0.08);
+    color: var(--primary-color);
+    font-size: 0.75rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* display: contents lets the pill sit beside the title and the tabs wrap
+     onto their own full-width row */
+  .ig-gallery-controls {
+    display: contents;
+  }
+
+  .ig-share-moment-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    border-radius: 999px;
+    background: var(--primary-color);
+    color: #fff;
+    border: none;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .ig-tabs-row {
+    flex: 1 0 100%;
+    display: flex;
+    gap: 4px;
+    padding: 4px;
+    border-radius: 999px;
+    border-top: none;
+    background: rgba(24, 36, 28, 0.05);
+  }
+
+  .ig-tab {
+    gap: 6px;
+    padding: 8px 0;
+    border-radius: 999px;
+    border-bottom: none;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: #616B64;
+  }
+
+  .ig-tab svg {
+    width: 15px;
+    height: 15px;
+  }
+
+  .ig-tab.active {
+    background: #fff;
+    color: var(--primary-color);
+    border-bottom: none;
+    box-shadow: 0 2px 8px rgba(22, 36, 27, 0.06);
   }
 }
 /* ═══════════════════════════════════════════════════════
@@ -800,8 +885,14 @@
    + wide borderless gallery below
 ═══════════════════════════════════════════════════════ */
 @media (min-width: 769px) {
-  /* Tile icons and subtitles are a mobile-only treatment */
-  .ig-action-buttons .ig-tile-icon,
+  /* Tile icons are a mobile-only treatment; desktop keeps text pills */
+  .ig-action-buttons .ig-tile-icon {
+    display: none;
+  }
+
+  .ig-tile-title {
+    display: contents;
+  }
 
   .ig-profile-page {
     background-color: var(--bg-color, #FAFCFA);
