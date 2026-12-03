@@ -180,14 +180,6 @@
   color: var(--hero-ink);
 }
 
-/* Signature: the live reading from Chiang Dao */
-.atmo-live-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: #8FC79F;
-}
-
 .atmo-temp {
   font-family: var(--font-heading);
   font-size: 1.25rem;

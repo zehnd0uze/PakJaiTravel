@@ -310,7 +310,6 @@ export const Home: React.FC = () => {
                 <div className="atmo-widget" role="group" aria-label={t('weather.liveLabel')}>
                   <div className="atmo-status-line">
                     <span className="atmo-place">
-                      <span className="atmo-live-dot" aria-hidden="true" />
                       {t('home.atmosphere.place')}
                     </span>
                     <span className="atmo-temp">{liveWeather.temp}°C</span>
