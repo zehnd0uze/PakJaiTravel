@@ -51,6 +51,14 @@ const PostCard: React.FC<PostCardProps> = ({ post, onUpdate, onDelete, onTagClic
   const { t } = useTranslation();
   const [commentText, setCommentText] = useState('');
   const [replyingTo, setReplyingTo] = useState<{ id: string; authorName: string } | null>(null);
+  const [openThreads, setOpenThreads] = useState<Set<string>>(() => new Set());
+  const toggleThread = (id: string) =>
+    setOpenThreads(prev => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
   const [showComments, setShowComments] = useState(false);
   const [showMenu, setShowMenu] = useState(false);
   const [showShareMenu, setShowShareMenu] = useState(false);
@@ -195,6 +203,9 @@ const PostCard: React.FC<PostCardProps> = ({ post, onUpdate, onDelete, onTagClic
           createdAt: data.created_at,
         };
         onUpdate({ ...post, comments: [...comments, newComment] });
+        if (replyingTo && newComment.parentId) {
+          setOpenThreads(prev => new Set(prev).add(replyingTo.id));
+        }
         setCommentText('');
         setReplyingTo(null);
       }
@@ -517,6 +528,25 @@ const PostCard: React.FC<PostCardProps> = ({ post, onUpdate, onDelete, onTagClic
                     </div>
 
                     {replies.length > 0 && (
+                      <>
+                      <button
+                        type="button"
+                        className="replies-toggle pc-replies-toggle"
+                        aria-expanded={openThreads.has(c.id)}
+                        onClick={() => toggleThread(c.id)}
+                      >
+                        <svg className="replies-toggle-chevron" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                          <path d="M6 9l6 6 6-6" />
+                        </svg>
+                        {openThreads.has(c.id)
+                          ? t('post.hideReplies')
+                          : t('post.viewReplies', { count: replies.length })}
+                      </button>
+                      <div
+                        className={`replies-collapse${openThreads.has(c.id) ? ' is-open' : ''}`}
+                        inert={!openThreads.has(c.id)}
+                      >
+                      <div className="replies-collapse-inner">
                       <ul className="pc-replies">
                         {replies.map(r => {
                           const rLikes = r.likes || [];
@@ -555,6 +585,9 @@ const PostCard: React.FC<PostCardProps> = ({ post, onUpdate, onDelete, onTagClic
                           );
                         })}
                       </ul>
+                      </div>
+                      </div>
+                      </>
                     )}
                   </li>
                 );

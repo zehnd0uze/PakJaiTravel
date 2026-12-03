@@ -625,6 +625,10 @@ button.pc-grid-cell {
   gap: 8px;
 }
 
+.pc-replies-toggle {
+  margin-left: 48px;
+}
+
 .pc-reply-avatar {
   width: 24px !important;
   height: 24px !important;

@@ -153,7 +153,7 @@
 .bh-quote blockquote {
   font-family: 'Outfit', sans-serif;
   font-size: 2rem;
-  font-style: italic;
+  font-weight: 400;
   line-height: 1.4;
   margin-bottom: 32px;
   color: var(--primary-color);

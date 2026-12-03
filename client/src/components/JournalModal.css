@@ -618,6 +618,10 @@
   gap: 8px;
 }
 
+.jm-replies-toggle {
+  margin-left: 46px;
+}
+
 .jm-reply-avatar {
   width: 24px !important;
   height: 24px !important;

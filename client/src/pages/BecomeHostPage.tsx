@@ -4,10 +4,12 @@ import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext';
 import { Button } from '../components/Button';
 import { ClaimPropertyModal } from '../components/ClaimPropertyModal';
+import { HOST_TESTIMONIALS } from '../data/hostTestimonials';
 import './BecomeHostPage.css';
 
 const BecomeHostPage: React.FC = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const lang: 'th' | 'en' = i18n.language.startsWith('th') ? 'th' : 'en';
   const { user } = useAuth();
   const navigate = useNavigate();
 
@@ -112,12 +114,16 @@ const BecomeHostPage: React.FC = () => {
         </div>
       </section>
 
-      <section className="bh-quote container glass-panel">
-        <div className="quote-content">
-          <blockquote>{t('becomeHost.quote')}</blockquote>
-          <cite>{t('becomeHost.quoteAuthor')}</cite>
-        </div>
-      </section>
+      {HOST_TESTIMONIALS.length > 0 && (
+        <section className="bh-quote container glass-panel">
+          {HOST_TESTIMONIALS.map(item => (
+            <figure key={item.id} className="quote-content">
+              <blockquote>{item.quote[lang]}</blockquote>
+              <figcaption><cite>{item.author[lang]}</cite></figcaption>
+            </figure>
+          ))}
+        </section>
+      )}
 
       <ClaimPropertyModal
         isOpen={showClaimModal}

@@ -397,9 +397,7 @@
     "step2Title": "List Your Accommodation",
     "step2Desc": "Upload photos, set your price, pick your amenities (mountain views, breakfast, Wi-Fi), and showcase your story.",
     "step3Title": "Start Welcoming Guests",
-    "step3Desc": "Receive direct inquiries, share daily updates in the community feed, and build trusted local hospitality.",
-    "quote": "\"Hosting on PakJai changed how I share my homestay. I connect directly with mindful travelers who love Chiang Dao nature.\"",
-    "quoteAuthor": "— Chiang Dao Homestay Host"
+    "step3Desc": "Receive direct inquiries, share daily updates in the community feed, and build trusted local hospitality."
   },
   "auth": {
     "bannerTitle1": "Discover",
@@ -635,6 +633,9 @@
     "nextPhoto": "Next photo",
     "reply": "Reply",
     "replyingTo": "Replying to {{name}}",
+    "viewReplies_one": "View {{count}} reply",
+    "viewReplies_other": "View {{count}} replies",
+    "hideReplies": "Hide replies",
     "cancelReply": "Cancel",
     "replyPlaceholder": "Reply to {{name}}...",
     "copyLink": "Copy link",
