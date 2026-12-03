@@ -762,13 +762,22 @@
     display: flex;
     flex-direction: column;
     min-height: 380px;
+    /* The photo dissolves into the page colour, so the search card and the
+       section below sit on one continuous surface instead of a hard edge */
+    background-color: var(--bg-color, #fafcfa);
     background-image:
-      linear-gradient(180deg, rgba(30, 48, 38, 0.58) 0%, rgba(30, 48, 38, 0.38) 45%, rgba(30, 48, 38, 0.72) 100%),
+      linear-gradient(180deg,
+        rgba(250, 252, 250, 0) 0%,
+        rgba(250, 252, 250, 0) 52%,
+        rgba(250, 252, 250, 0.55) 70%,
+        rgba(250, 252, 250, 0.92) 84%,
+        var(--bg-color, #fafcfa) 100%),
+      linear-gradient(180deg, rgba(20, 36, 27, 0.6) 0%, rgba(20, 36, 27, 0.32) 40%, rgba(20, 36, 27, 0.18) 62%, rgba(20, 36, 27, 0) 82%),
       url('/doiluangbg.jpg');
-    background-size: cover;
-    background-position: center 30%;
+    background-size: 100% 100%, 100% 100%, cover;
+    background-position: center, center, center 30%;
     background-repeat: no-repeat;
-    padding: calc(76px + env(safe-area-inset-top)) 16px 32px;
+    padding: calc(76px + env(safe-area-inset-top)) 16px 8px;
   }
 
   .mobile-hero-inner {
@@ -795,7 +804,7 @@
   .mobile-search-card {
     background: #fff;
     border-radius: 16px;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
+    box-shadow: 0 10px 30px -12px rgba(20, 36, 27, 0.22);
     padding: 0 16px 16px;
     margin-top: auto;
   }
