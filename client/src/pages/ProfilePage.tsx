@@ -185,7 +185,9 @@ const ProfilePage: React.FC = () => {
 
   const displayName = isOwnProfile ? user!.name : (publicProfile?.name || userPosts[0]?.authorName || 'Traveler');
   const displayRole = isOwnProfile ? user!.role : (publicProfile?.role || 'user');
-  const displayVerified = isOwnProfile ? user!.isVerified : Boolean(publicProfile?.isVerified);
+  // the verified tick is for hosts; regular travelers don't get one
+  const displayVerified =
+    displayRole === 'host' && (isOwnProfile ? user!.isVerified : Boolean(publicProfile?.isVerified));
   const displayAvatar = isOwnProfile ? user!.avatar : publicProfile?.avatar;
   const displayCover = isOwnProfile ? user!.coverPhoto : publicProfile?.coverPhoto;
   const effectiveFollowingCount = isOwnProfile ? Math.max(followingCount, myFollowingCount) : followingCount;

@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext';
 import { TermsModal } from './TermsModal';
+import { LogoMark } from './LogoMark';
 import './AuthModal.css';
 
 export const AuthModal: React.FC = () => {
@@ -130,39 +131,50 @@ export const AuthModal: React.FC = () => {
     }
   };
 
+  const isVerify = authModalView === 'verify_email';
+  const sentTo = authEmail || user?.email || '';
+
   return (
     <div className="auth-modal-backdrop" onClick={handleBackdropClick}>
-      <div className="auth-modal-container">
+      <div className="auth-modal-container" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
         <div className="auth-modal-banner">
           <div className="banner-content">
-            <h2>{t('auth.bannerTitle1')}<br/>{t('auth.bannerTitle2')}</h2>
+            <h2>{t('auth.bannerTitle1')}<br />{t('auth.bannerTitle2')}</h2>
             <p>{t('auth.bannerDesc')}</p>
           </div>
         </div>
 
         <div className="auth-modal-content">
-          <button className="auth-modal-close" onClick={closeAuthModal} aria-label="Close modal">
-            <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" strokeWidth="2" fill="none"><path d="M18 6L6 18M6 6l12 12" /></svg>
+          <button type="button" className="auth-modal-close" onClick={closeAuthModal} aria-label={t('chiangDaoMap.close')}>
+            <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" fill="none" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12" /></svg>
           </button>
 
           <div className="auth-modal-header">
             <div className="auth-logo">
-              PakJai<span className="logo-accent">Travel</span>
+              <LogoMark className="logo-mark" />
+              <span>PAKJAI</span>
             </div>
-            <h1>{authModalView === 'verify_email' ? t('auth.titleVerify') : t('auth.titleAuth')}</h1>
-            {authModalView !== 'verify_email' && <p>{t('auth.subtitle')}</p>}
+            <h1 id="auth-modal-title">{isVerify ? t('auth.titleVerify') : t('auth.titleAuth')}</h1>
+            {isVerify ? (
+              <p>
+                {t('auth.otpPrompt')} <strong>{sentTo}</strong>
+              </p>
+            ) : (
+              <p>{t('auth.subtitle')}</p>
+            )}
           </div>
 
           <div className="auth-modal-body">
-            {error && <div className="auth-modal-error">{error}</div>}
+            {error && <div className="auth-modal-error" role="alert">{error}</div>}
 
-            {authModalView !== 'verify_email' && (
-              <form onSubmit={handleEmailSubmit} id="modal-unified-form">
+            {!isVerify && (
+              <form onSubmit={handleEmailSubmit} id="modal-unified-form" noValidate>
                 <div className="form-group">
                   <label htmlFor="modal-auth-email">{t('auth.emailLabel')}</label>
                   <input
                     id="modal-auth-email"
                     type="email"
+                    autoComplete="email"
                     className={`form-input ${error ? 'input-error' : ''}`}
                     placeholder={t('auth.emailPlaceholder')}
                     value={authEmail}
@@ -170,19 +182,18 @@ export const AuthModal: React.FC = () => {
                   />
                 </div>
 
-                <div style={{ display: 'flex', flexDirection: 'row', alignItems: 'flex-start', gap: '10px', marginTop: '12px', marginBottom: '16px' }}>
+                <div className="auth-terms">
                   <input
                     type="checkbox"
                     id="modal-register-terms"
                     checked={termsAccepted}
                     onChange={(e) => setTermsAccepted(e.target.checked)}
-                    style={{ marginTop: '2px', cursor: 'pointer', width: '16px', height: '16px', flexShrink: 0 }}
                   />
-                  <label htmlFor="modal-register-terms" style={{ fontSize: '0.85rem', color: '#666', lineHeight: 1.4, cursor: 'pointer', margin: 0 }}>
+                  <label htmlFor="modal-register-terms">
                     {t('auth.agreePrefix')}{' '}
-                    <button type="button" onClick={(e) => { e.preventDefault(); setTermsModalType('terms'); }} style={{ color: 'var(--primary-color)', background: 'none', border: 'none', padding: 0, fontWeight: 600, cursor: 'pointer', textDecoration: 'underline' }}>{t('auth.terms')}</button>{' '}
+                    <button type="button" className="auth-link" onClick={(e) => { e.preventDefault(); setTermsModalType('terms'); }}>{t('auth.terms')}</button>{' '}
                     {t('auth.and')}{' '}
-                    <button type="button" onClick={(e) => { e.preventDefault(); setTermsModalType('privacy'); }} style={{ color: 'var(--primary-color)', background: 'none', border: 'none', padding: 0, fontWeight: 600, cursor: 'pointer', textDecoration: 'underline' }}>{t('auth.privacy')}</button>
+                    <button type="button" className="auth-link" onClick={(e) => { e.preventDefault(); setTermsModalType('privacy'); }}>{t('auth.privacy')}</button>
                   </label>
                 </div>
 
@@ -195,80 +206,41 @@ export const AuthModal: React.FC = () => {
                 </div>
 
                 <div className="social-login-container">
-                  <button type="button" className="social-btn google-btn" onClick={() => signInWithOAuth('google')} disabled={loading}>
-                    <svg viewBox="0 0 24 24" width="20" height="20" xmlns="http://www.w3.org/2000/svg"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>
+                  <button type="button" className="social-btn" onClick={() => signInWithOAuth('google')} disabled={loading}>
+                    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>
                     {t('auth.continueGoogle')}
-                  </button>
-                  <button type="button" className="social-btn facebook-btn" onClick={() => signInWithOAuth('facebook')} disabled={loading}>
-                    <svg viewBox="0 0 24 24" width="20" height="20" fill="#1877F2" xmlns="http://www.w3.org/2000/svg"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.469h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.469h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
-                    {t('auth.continueFacebook')}
                   </button>
                 </div>
               </form>
             )}
 
-            {authModalView === 'verify_email' && (
+            {isVerify && (
               <form onSubmit={handleVerifySubmit} id="modal-verify-form">
-                <div style={{ marginBottom: '16px', fontSize: '0.9rem', color: 'var(--text-secondary)', textAlign: 'center' }}>
-                  {t('auth.otpPrompt')}
-                </div>
-                {message && <div style={{
-                  backgroundColor: '#f0fdf4',
-                  color: '#16a34a',
-                  padding: '12px',
-                  borderRadius: '8px',
-                  marginBottom: '16px',
-                  fontSize: '0.9rem',
-                  border: '1px solid #bcf0da'
-                }}>{message}</div>}
-                <div className="form-group">
-                  <label htmlFor="modal-verify-otp">{t('auth.otpLabel')}</label>
-                  <div style={{ display: 'flex', gap: '8px', justifyContent: 'center', marginTop: '8px' }}>
-                    {otpValues.map((digit, index) => (
-                      <input
-                        key={index}
-                        type="text"
-                        maxLength={1}
-                        value={digit}
-                        ref={(el) => { otpInputRefs.current[index] = el; }}
-                        onChange={(e) => handleOtpChange(index, e.target.value)}
-                        onKeyDown={(e) => handleOtpKeyDown(index, e)}
-                        style={{
-                          width: '45px',
-                          height: '50px',
-                          textAlign: 'center',
-                          fontSize: '1.5rem',
-                          fontWeight: 'bold',
-                          borderRadius: '8px',
-                          border: '1px solid #ccc',
-                          outline: 'none',
-                          transition: 'border-color 0.2s',
-                        }}
-                        onFocus={(e) => e.target.select()}
-                      />
-                    ))}
-                  </div>
-                </div>
-                <button type="submit" className="auth-submit-btn" disabled={loading} style={{ marginTop: '16px' }}>
+                {message && <div className="auth-modal-notice" role="status">{message}</div>}
+                <fieldset className="auth-otp">
+                  <legend className="visually-hidden">{t('auth.otpLabel')}</legend>
+                  {otpValues.map((digit, index) => (
+                    <input
+                      key={index}
+                      type="text"
+                      inputMode="numeric"
+                      autoComplete={index === 0 ? 'one-time-code' : 'off'}
+                      maxLength={index === 0 ? 6 : 1}
+                      aria-label={`${t('auth.otpLabel')} ${index + 1}`}
+                      value={digit}
+                      ref={(el) => { otpInputRefs.current[index] = el; }}
+                      onChange={(e) => handleOtpChange(index, e.target.value)}
+                      onKeyDown={(e) => handleOtpKeyDown(index, e)}
+                      onFocus={(e) => e.target.select()}
+                    />
+                  ))}
+                </fieldset>
+                <button type="submit" className="auth-submit-btn" disabled={loading}>
                   {loading ? t('auth.verifying') : t('auth.verifySignIn')}
                 </button>
-                <div style={{ marginTop: '20px', textAlign: 'center' }}>
-                  <button
-                    type="button"
-                    onClick={handleResend}
-                    disabled={resending || loading}
-                    style={{
-                      background: 'none',
-                      border: 'none',
-                      color: '#3b82f6',
-                      cursor: (resending || loading) ? 'not-allowed' : 'pointer',
-                      fontSize: '0.9rem',
-                      textDecoration: 'underline'
-                    }}
-                  >
-                    {resending ? t('auth.resending') : t('auth.resendPrompt')}
-                  </button>
-                </div>
+                <button type="button" className="auth-resend" onClick={handleResend} disabled={resending || loading}>
+                  {resending ? t('auth.resending') : t('auth.resendPrompt')}
+                </button>
               </form>
             )}
           </div>

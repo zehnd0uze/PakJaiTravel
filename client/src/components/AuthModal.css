@@ -1,310 +1,480 @@
+/* ── Sign in / sign up modal ──
+   Doi Luang photo on the left (the same one the page headers use), a quiet
+   form on the right in the site's tonal fields and forest-green action */
+
 .auth-modal-backdrop {
   position: fixed;
-  top: 0;
-  left: 0;
-  width: 100vw;
-  height: 100vh;
-  background-color: rgba(0, 0, 0, 0.6);
-  backdrop-filter: blur(4px);
+  inset: 0;
+  z-index: 9999;
   display: flex;
   justify-content: center;
   align-items: flex-start;
-  z-index: 9999;
-  padding: 2rem 1rem;
-  animation: fadeIn 0.2s ease-out;
+  padding: 32px 16px;
   overflow-y: auto;
+  background: rgba(14, 24, 18, 0.56);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  animation: authFadeIn 0.2s ease-out;
 }
 
 .auth-modal-container {
-  background: #fff;
-  border-radius: 16px;
+  position: relative;
+  display: flex;
   width: 100%;
-  max-width: 850px;
-  min-height: 550px;
-  display: flex;
-  overflow: hidden;
-  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
-  animation: slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-  position: relative;
+  max-width: 880px;
+  min-height: 560px;
   margin: auto;
+  overflow: hidden;
+  background: #FFFFFF;
+  border-radius: 24px;
+  box-shadow: 0 24px 64px -24px rgba(10, 24, 16, 0.5);
+  animation: authSlideUp 0.32s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* Left Side Banner - hidden on mobile */
+/* ── Photo side ── */
 .auth-modal-banner {
-  flex: 1;
-  background: linear-gradient(135deg, rgba(44, 76, 59, 0.9), rgba(44, 76, 59, 0.7)),
-    url('https://images.unsplash.com/photo-1552465011-b4e21bf6e79a?auto=format&fit=crop&q=80&w=800') center/cover;
-  padding: 3rem;
-  color: white;
+  position: relative;
+  flex: 1 1 50%;
   display: flex;
-  flex-direction: column;
-  justify-content: center;
-  position: relative;
-}
-
-.auth-modal-banner .banner-content {
-  position: relative;
-  z-index: 2;
+  align-items: flex-end;
+  padding: 40px;
+  color: #FFFFFF;
+  background:
+    linear-gradient(180deg, rgba(12, 22, 16, 0) 35%, rgba(12, 22, 16, 0.72) 100%),
+    url('/doiluangbg.jpg') center 55% / cover no-repeat;
 }
 
 .auth-modal-banner h2 {
   font-family: var(--font-heading);
-  font-size: 2.5rem;
-  font-weight: 700;
-  line-height: 1.1;
-  margin-bottom: 1rem;
+  font-size: clamp(1.9rem, 3vw, 2.35rem);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  margin: 0 0 12px;
 }
 
 .auth-modal-banner p {
-  font-size: 1.1rem;
-  opacity: 0.9;
-  line-height: 1.5;
+  max-width: 340px;
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.86);
 }
 
-/* Right Side Form Content */
+/* ── Form side ── */
 .auth-modal-content {
-  flex: 1;
-  padding: 3rem;
-  background: #fff;
+  position: relative;
+  flex: 1 1 50%;
   display: flex;
   flex-direction: column;
   justify-content: center;
-  position: relative;
-  max-width: 450px;
-  margin: 0 auto;
-  width: 100%;
+  padding: 48px 44px 40px;
 }
 
 .auth-modal-close {
   position: absolute;
-  top: 1.5rem;
-  right: 1.5rem;
-  background: none;
-  border: none;
-  cursor: pointer;
-  color: #64748b;
-  padding: 0.5rem;
-  border-radius: 50%;
-  transition: all 0.2s ease;
+  top: 16px;
+  right: 16px;
+  width: 36px;
+  height: 36px;
   display: flex;
   align-items: center;
   justify-content: center;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 .auth-modal-close:hover {
-  background: #f1f5f9;
-  color: #0f172a;
+  background: rgba(24, 36, 28, 0.06);
+  color: #16241B;
 }
 
 .auth-modal-header {
-  text-align: center;
-  margin-bottom: 2rem;
+  margin-bottom: 28px;
 }
 
-.auth-modal-header .auth-logo {
+.auth-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 24px;
   font-family: var(--font-heading);
-  font-size: 1.5rem;
-  font-weight: 800;
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
   color: var(--primary-color);
-  margin-bottom: 1rem;
-  display: inline-block;
+}
+
+.auth-logo .logo-mark {
+  width: 24px;
+  height: 24px;
+  color: var(--primary-color);
+}
+
+.auth-logo .logo-mark-sun {
+  fill: var(--secondary-color);
 }
 
 .auth-modal-header h1 {
-  font-size: 1.75rem;
+  margin: 0 0 8px;
   font-family: var(--font-heading);
-  font-weight: 700;
-  color: var(--text-color);
-  margin-bottom: 0.5rem;
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+  color: #16241B;
 }
 
 .auth-modal-header p {
-  color: #64748b;
-  font-size: 0.95rem;
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.55;
+  color: var(--text-secondary);
+}
+
+.auth-modal-header p strong {
+  color: #16241B;
+  font-weight: 500;
+  word-break: break-all;
+}
+
+/* ── Messages ── */
+.auth-modal-error,
+.auth-modal-notice {
+  margin-bottom: 16px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  font-size: 0.86rem;
+  line-height: 1.45;
 }
 
 .auth-modal-error {
-  background: #fef2f2;
-  color: #b91c1c;
-  padding: 0.75rem 1rem;
-  border-radius: 8px;
-  font-size: 0.875rem;
-  margin-bottom: 1.5rem;
-  border: 1px solid #fecaca;
+  background: rgba(180, 60, 40, 0.08);
+  color: #9A3522;
 }
 
+.auth-modal-notice {
+  background: rgba(44, 76, 59, 0.08);
+  color: var(--primary-color);
+}
+
+/* ── Fields ── */
 .auth-modal-body form {
   display: flex;
   flex-direction: column;
-  gap: 1.25rem;
+  gap: 16px;
 }
 
 .auth-modal-body .form-group {
   display: flex;
   flex-direction: column;
-  gap: 0.35rem;
+  gap: 8px;
 }
 
-.auth-modal-body label {
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: #334155;
+.auth-modal-body .form-group label {
+  font-size: 0.86rem;
+  font-weight: 500;
+  color: #1C2720;
+  text-transform: none;
+  letter-spacing: normal;
 }
 
 .auth-modal-body .form-input {
-  padding: 0.75rem 1rem;
-  border: 1px solid #cbd5e1;
-  border-radius: 8px;
+  height: 48px;
+  padding: 0 16px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: rgba(24, 36, 28, 0.045);
   font-family: inherit;
   font-size: 0.95rem;
-  transition: all 0.2s ease;
-  background-color: #f8fafc;
+  color: #16241B;
+  transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.auth-modal-body .form-input::placeholder {
+  color: #8A938C;
 }
 
 .auth-modal-body .form-input:focus {
   outline: none;
+  background: #FFFFFF;
   border-color: var(--primary-color);
-  background-color: #fff;
-  box-shadow: 0 0 0 3px rgba(44, 76, 59, 0.1);
+  box-shadow: 0 0 0 3px rgba(44, 76, 59, 0.12);
 }
 
 .auth-modal-body .form-input.input-error {
-  border-color: #ef4444;
-  background-color: #fef2f2;
+  border-color: rgba(154, 53, 34, 0.5);
 }
 
-.auth-modal-switch {
-  text-align: center;
-  margin-top: 1.5rem;
-  font-size: 0.9rem;
-  color: #64748b;
-}
-
-.auth-modal-switch button {
-  background: none;
-  border: none;
-  color: var(--primary-color);
-  font-weight: 600;
-  cursor: pointer;
-  padding: 0;
-  margin-left: 0.25rem;
-}
-
-.auth-modal-switch button:hover {
-  text-decoration: underline;
-}
-
-/* Password Strength (reused styles adapted for modal) */
-.password-strength-container {
-  margin-top: 0.5rem;
-}
-.password-strength {
+.auth-terms {
   display: flex;
-  gap: 4px;
-  margin-bottom: 4px;
+  align-items: flex-start;
+  gap: 10px;
 }
-.strength-bar {
-  height: 4px;
-  flex: 1;
-  background-color: #e2e8f0;
-  border-radius: 2px;
-  transition: all 0.3s ease;
-}
-.strength-bar.active.weak { background-color: #ef4444; }
-.strength-bar.active.fair { background-color: #f59e0b; }
-.strength-bar.active.good { background-color: #3b82f6; }
-.strength-bar.active.strong { background-color: #10b981; }
 
-.strength-text {
-  font-size: 0.75rem;
-  font-weight: 600;
+.auth-terms input {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  margin: 2px 0 0;
+  accent-color: var(--primary-color);
+  cursor: pointer;
 }
-.strength-text.weak { color: #ef4444; }
-.strength-text.fair { color: #f59e0b; }
-.strength-text.good { color: #3b82f6; }
-.strength-text.strong { color: #10b981; }
+
+.auth-terms label {
+  margin: 0;
+  font-size: 0.84rem;
+  line-height: 1.5;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.auth-link {
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  font-weight: 500;
+  color: var(--primary-color);
+  text-decoration: underline;
+  text-decoration-color: rgba(44, 76, 59, 0.35);
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.auth-link:hover {
+  text-decoration-color: currentColor;
+}
+
+/* ── Actions ── */
+.auth-submit-btn {
+  height: 48px;
+  margin-top: 4px;
+  border: none;
+  border-radius: 12px;
+  background: var(--primary-color);
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #FFFFFF;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.auth-submit-btn:hover:not(:disabled) {
+  background: #223D2F;
+}
+
+.auth-submit-btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
 
 .auth-modal-divider {
   display: flex;
   align-items: center;
-  text-align: center;
-  margin: 1.5rem 0 1rem;
+  gap: 12px;
+  margin: 4px 0;
+  font-size: 0.8rem;
+  color: #8A938C;
 }
 
 .auth-modal-divider::before,
 .auth-modal-divider::after {
   content: '';
   flex: 1;
-  border-bottom: 1px solid #e2e8f0;
-}
-
-.auth-modal-divider span {
-  padding: 0 1rem;
-  color: #94a3b8;
-  font-size: 0.85rem;
-  font-weight: 500;
-  text-transform: uppercase;
+  height: 1px;
+  background: rgba(24, 36, 28, 0.08);
 }
 
 .social-login-container {
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
+  gap: 8px;
 }
 
 .social-btn {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 0.75rem;
+  gap: 10px;
   width: 100%;
-  padding: 0.75rem;
-  border-radius: 8px;
-  font-size: 0.95rem;
-  font-weight: 600;
+  height: 48px;
+  border: 1px solid rgba(24, 36, 28, 0.12);
+  border-radius: 12px;
+  background: #FFFFFF;
+  font-family: inherit;
+  font-size: 0.92rem;
+  font-weight: 500;
+  color: #1C2720;
   cursor: pointer;
-  transition: all 0.2s ease;
-  border: 1px solid #cbd5e1;
-  background-color: #fff;
-  color: #334155;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
 }
 
-.social-btn:hover {
-  background-color: #f8fafc;
-  border-color: #94a3b8;
+.social-btn:hover:not(:disabled) {
+  background: rgba(24, 36, 28, 0.03);
+  border-color: rgba(24, 36, 28, 0.2);
 }
 
 .social-btn:disabled {
-  opacity: 0.7;
-  cursor: not-allowed;
+  opacity: 0.6;
+  cursor: default;
 }
 
-@keyframes fadeIn {
+.auth-submit-btn:focus-visible,
+.social-btn:focus-visible,
+.auth-modal-close:focus-visible,
+.auth-link:focus-visible,
+.auth-resend:focus-visible {
+  outline: 2px solid var(--primary-color);
+  outline-offset: 2px;
+}
+
+/* ── One-time code ── */
+.auth-otp {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.auth-otp input {
+  width: 100%;
+  min-width: 0;
+  height: 56px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: rgba(24, 36, 28, 0.045);
+  font-family: var(--font-heading);
+  font-size: 1.4rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  color: #16241B;
+  transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.auth-otp input:focus {
+  outline: none;
+  background: #FFFFFF;
+  border-color: var(--primary-color);
+  box-shadow: 0 0 0 3px rgba(44, 76, 59, 0.12);
+}
+
+.auth-resend {
+  align-self: center;
+  padding: 4px 8px;
+  border: none;
+  background: none;
+  font-family: inherit;
+  font-size: 0.86rem;
+  font-weight: 500;
+  color: var(--primary-color);
+  cursor: pointer;
+}
+
+.auth-resend:hover:not(:disabled) {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.auth-resend:disabled {
+  color: #8A938C;
+  cursor: default;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@keyframes authFadeIn {
   from { opacity: 0; }
   to { opacity: 1; }
 }
 
-@keyframes slideUp {
-  from { opacity: 0; transform: translateY(20px); }
+@keyframes authSlideUp {
+  from { opacity: 0; transform: translateY(16px); }
   to { opacity: 1; transform: translateY(0); }
 }
 
-/* Mobile Responsive */
+/* ── Phones: photo becomes a short header that fades into the form ── */
 @media (max-width: 768px) {
+  .auth-modal-backdrop {
+    padding: 16px;
+  }
+
   .auth-modal-container {
     flex-direction: column;
-    height: auto;
-    max-height: 90vh;
-    border-radius: 16px;
+    min-height: 0;
+    max-width: 440px;
+    border-radius: 20px;
   }
 
   .auth-modal-banner {
+    flex: 0 0 auto;
+    height: 140px;
+    padding: 0;
+    background:
+      linear-gradient(180deg, rgba(255, 255, 255, 0) 40%, #FFFFFF 100%),
+      url('/doiluangbg.jpg') center 55% / cover no-repeat;
+  }
+
+  .auth-modal-banner .banner-content {
     display: none;
   }
 
+  /* close button sits on the photo, top-right of the whole card */
   .auth-modal-content {
-    padding: 2rem 1.5rem;
-    max-width: 100%;
-    overflow-y: auto;
+    position: static;
+    padding: 4px 24px 28px;
+  }
+
+  .auth-modal-close {
+    top: 12px;
+    right: 12px;
+    background: rgba(255, 255, 255, 0.88);
+    color: #16241B;
+  }
+
+  .auth-logo {
+    margin-bottom: 16px;
+  }
+
+  .auth-modal-header {
+    margin-bottom: 20px;
+  }
+
+  .auth-modal-header h1 {
+    font-size: 1.3rem;
+  }
+
+  .auth-otp {
+    gap: 6px;
+  }
+
+  .auth-otp input {
+    height: 50px;
+    font-size: 1.25rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-modal-backdrop,
+  .auth-modal-container {
+    animation: none;
   }
 }
