@@ -991,7 +991,8 @@
 /* ── Responsive Breakpoints ── */
 @media (max-width: 1180px) {
   .journal-masthead {
-    grid-template-columns: 1fr;
+    /* minmax(0, …) lets the column shrink below the composer's one-line prompt */
+    grid-template-columns: minmax(0, 1fr);
     gap: 20px;
   }
 
@@ -1000,7 +1001,7 @@
   }
 
   .journal-layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .journal-rail {
@@ -1026,7 +1027,17 @@
 
   .journal-toolbar {
     flex-direction: column;
+    flex-wrap: nowrap; /* a wrapping column sizes its line to the widest child */
     align-items: stretch;
+  }
+
+  .journal-search {
+    min-width: 0;
+  }
+
+  .journal-search input {
+    min-width: 0;
+    flex: 1;
   }
 
   .journal-toolbar-right {
@@ -1036,6 +1047,38 @@
 
   .journal-composer-cta span {
     display: none;
+  }
+
+  /* Four quick actions sit as an even 2×2 grid instead of a cramped 3-up row */
+  .journal-composer-actions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px;
+  }
+
+  .journal-composer-actions button {
+    justify-content: flex-start;
+    white-space: nowrap;
+  }
+
+  /* Filter tabs scroll sideways instead of spilling past the screen edge */
+  .journal-tabs {
+    display: flex;
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .journal-tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .journal-tab {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+
+  .journal-toolbar-left {
+    min-width: 0;
   }
 }
 
