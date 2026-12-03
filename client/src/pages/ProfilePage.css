@@ -530,110 +530,268 @@
     display: none;
   }
 
-  /* Cover with dark bottom gradient for white text readability */
+  /* The cover sits behind the whole header block (set from the hero's
+     --profile-cover), dimmed so white text reads on any photo */
   .profile-cover {
-    height: 315px;
+    display: none;
   }
 
-  .cover-overlay {
-    background: linear-gradient(
-      180deg,
-      rgba(15, 24, 19, 0.32) 0%,
-      rgba(15, 24, 19, 0.08) 38%,
-      rgba(15, 24, 19, 0.55) 68%,
-      rgba(15, 24, 19, 0.88) 100%
-    );
-  }
-
-  /* Header + bio + action buttons all overlap the cover bottom */
   .ig-profile-container {
-    margin-top: -225px;
+    margin-top: 0;
     padding-top: 0;
     position: relative;
     z-index: 2;
   }
 
   .ig-profile-hero {
-    display: flex;
-    flex-direction: column;
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template-columns: 84px minmax(0, 1fr);
+    column-gap: 16px;
+    row-gap: 16px;
     align-items: center;
-    gap: 10px;
-    padding: 0 16px 14px;
-    text-align: center;
+    padding: calc(120px + env(safe-area-inset-top)) 16px 96px;
+    text-align: left;
+    color: #fff;
+    /* page colour, so no dark sliver shows at the faded bottom edge */
+    background-color: var(--bg-color, #FAFCFA);
+  }
+
+  .ig-profile-hero::before,
+  .ig-profile-hero::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+  }
+
+  .ig-profile-hero::before {
+    background: var(--profile-cover) center / cover no-repeat;
+    z-index: -2;
+  }
+
+  /* Dimmed behind the text, then the photo dissolves into the page colour
+     so the journals continue below it without an edge */
+  .ig-profile-hero::after {
+    background:
+      linear-gradient(
+        180deg,
+        rgba(250, 252, 250, 0) 0%,
+        rgba(250, 252, 250, 0) calc(100% - 92px),
+        rgba(250, 252, 250, 0.45) calc(100% - 56px),
+        rgba(250, 252, 250, 0.88) calc(100% - 24px),
+        var(--bg-color, #FAFCFA) 100%
+      ),
+      linear-gradient(
+        180deg,
+        rgba(15, 24, 19, 0.5) 0%,
+        rgba(15, 24, 19, 0.6) 45%,
+        rgba(15, 24, 19, 0.7) calc(100% - 100px),
+        rgba(15, 24, 19, 0.2) calc(100% - 50px),
+        rgba(15, 24, 19, 0) 100%
+      );
+  }
+
+  /* Children of the stack join the hero grid directly */
+  .ig-identity-stack {
+    display: contents;
   }
 
   .ig-avatar-container {
+    grid-column: 1;
     margin-right: 0;
   }
 
   .ig-story-ring {
-    width: 88px;
-    height: 88px;
-    padding: 3px;
-    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+    width: 84px;
+    height: 84px;
+    padding: 0;
+    background: #fff;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3);
   }
 
   .ig-avatar {
     border: 3px solid #fff;
   }
 
-  /* White identity text over the cover */
-  .ig-stat-num {
-    color: #fff;
-    font-size: 1.05rem;
-    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
-  }
-
-  .ig-stat-label {
-    color: rgba(255, 255, 255, 0.85);
-    font-size: 0.78rem;
-  }
-
   .ig-bio-section {
-    margin-bottom: 4px;
-    text-align: center;
+    grid-column: 2;
+    min-width: 0;
+    padding: 0;
+    margin: 0;
+    text-align: left;
   }
 
   .ig-display-name {
     color: #fff;
-    font-size: 1.2rem;
-    font-weight: 700;
-    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+    font-size: 1.375rem;
+    font-weight: 600;
+    line-height: 1.25;
+    margin: 0 0 4px;
+    overflow-wrap: anywhere;
   }
 
   .ig-category {
-    color: rgba(255, 255, 255, 0.8);
-    font-size: 0.8rem;
+    color: rgba(255, 255, 255, 0.72);
+    font-size: 0.8125rem;
   }
 
   .ig-bio-text {
     color: rgba(255, 255, 255, 0.88);
-    font-size: 0.82rem;
+    font-size: 0.875rem;
   }
 
-  /* Glassy translucent buttons sitting on the cover photo */
+  /* "2 Journals  0 Followers  0 Following" on one line */
+  .ig-stats-container {
+    grid-column: 1 / -1;
+    justify-content: flex-start;
+    flex-wrap: wrap;
+    gap: 8px 24px;
+  }
+
+  .ig-stat-item {
+    flex-direction: row;
+    align-items: baseline;
+    gap: 6px;
+    background: none;
+    border: none;
+    padding: 0;
+    color: inherit;
+    font: inherit;
+  }
+
+  .ig-stat-num {
+    color: #fff;
+    font-size: 1.125rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ig-stat-label {
+    color: rgba(255, 255, 255, 0.8);
+    font-size: 0.875rem;
+  }
+
+  .upload-error {
+    grid-column: 1 / -1;
+  }
+
+  /* Action area: full-width row under the stats */
   .ig-action-buttons {
-    margin-top: 4px;
-    margin-bottom: 6px;
-    justify-content: center;
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin: 0;
+    padding: 0;
   }
 
   .ig-action-btn {
-    background: rgba(255, 255, 255, 0.16);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-    border: 1px solid rgba(255, 255, 255, 0.38);
-    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    background: #FFFFFF;
+    border: none;
+    color: #1F3328;
     border-radius: 999px;
-    padding: 8px 12px;
-    font-size: 0.84rem;
-    font-weight: 600;
-    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+    padding: 10px 16px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    white-space: nowrap;
     transition: background 0.2s ease;
   }
 
   .ig-action-btn:hover {
+    background: #EEF2EF;
+  }
+
+  .ig-tile-icon {
+    flex-shrink: 0;
+  }
+
+  /* Own profile: three compact tiles in one row, icon over a short label */
+  .ig-action-buttons--own {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .ig-action-buttons--own .ig-tile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    padding: 10px 6px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.12);
+    color: #fff;
+  }
+
+  .ig-action-buttons--own .ig-tile:hover {
+    background: rgba(255, 255, 255, 0.2);
+  }
+
+  .ig-tile-title {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    max-width: 100%;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    line-height: 1.3;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+
+  /* Edit profile + cover sit as small pills at the top right */
+  .ig-action-buttons--own .ig-edit-btn,
+  .ig-action-buttons--own .cover-upload-wrap {
+    position: absolute;
+    top: calc(68px + env(safe-area-inset-top));
+  }
+
+  .ig-action-buttons--own .ig-edit-btn {
+    right: 64px;
+    padding: 8px 14px;
+    background: rgba(255, 255, 255, 0.16);
+    color: #fff;
+  }
+
+  .ig-action-buttons--own .ig-edit-btn:hover {
     background: rgba(255, 255, 255, 0.26);
+  }
+
+  .ig-action-buttons--own .cover-upload-wrap {
+    right: 16px;
+  }
+
+  .ig-action-buttons--own .ig-cover-btn {
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    background: rgba(255, 255, 255, 0.16);
+    color: #fff;
+  }
+
+  .ig-action-buttons--own .ig-cover-btn span {
+    display: none;
+  }
+
+  /* Journals pick up where the faded photo ends, no sheet edge */
+  .ig-content-card {
+    padding-top: 4px;
+    background: var(--bg-color, #FAFCFA);
+  }
+
+  /* Journals block keeps the same 16px edge as the rest of the app */
+  .ig-gallery-toolbar {
+    padding: 0 16px;
   }
 }
 /* ═══════════════════════════════════════════════════════
@@ -642,6 +800,9 @@
    + wide borderless gallery below
 ═══════════════════════════════════════════════════════ */
 @media (min-width: 769px) {
+  /* Tile icons and subtitles are a mobile-only treatment */
+  .ig-action-buttons .ig-tile-icon,
+
   .ig-profile-page {
     background-color: var(--bg-color, #FAFCFA);
     padding-bottom: 80px;

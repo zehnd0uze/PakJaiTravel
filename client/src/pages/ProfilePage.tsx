@@ -245,7 +245,10 @@ const ProfilePage: React.FC = () => {
 
       <div className="ig-profile-container">
         {/* ── Profile hero: centered in the cover image ── */}
-        <div className="ig-profile-hero">
+        <div
+          className="ig-profile-hero"
+          style={{ ['--profile-cover' as string]: `url("${coverSrc}")` }}
+        >
           <div className="ig-avatar-container">
             <div
               className="ig-story-ring"
@@ -310,25 +313,54 @@ const ProfilePage: React.FC = () => {
             {uploadError && <p className="upload-error" style={{ margin: '4px 0' }}>{uploadError}</p>}
 
             {/* ── Action Buttons right under the profile details in the center ── */}
-            <div className="ig-action-buttons">
+            <div className={`ig-action-buttons${isOwnProfile ? ' ig-action-buttons--own' : ''}`}>
               {isOwnProfile ? (
                 <>
-                  <button className="ig-action-btn" onClick={() => setIsSettingsOpen(true)}>
-                    {t('profile.editProfile')}
+                  <button className="ig-action-btn ig-edit-btn" onClick={() => setIsSettingsOpen(true)}>
+                    <svg className="ig-tile-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d="M12 20h9" />
+                      <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" />
+                    </svg>
+                    <span>{t('profile.editProfile')}</span>
                   </button>
-                  <button className="ig-action-btn" onClick={() => setFriendsModalMode('discover')}>
-                    {t('social.findFriends')}
+                  <button className="ig-action-btn ig-tile" onClick={() => setFriendsModalMode('discover')}>
+                    <span className="ig-tile-title">
+                      <svg className="ig-tile-icon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                        <circle cx="9" cy="7" r="4" />
+                        <path d="M19 8v6M22 11h-6" />
+                      </svg>
+                      {t('social.findFriends')}
+                    </span>
                   </button>
-                  <button className="ig-action-btn" onClick={() => navigate('/saved')}>
-                    {t('profile.savedPlaces')}
+                  <button className="ig-action-btn ig-tile" onClick={() => navigate('/saved')}>
+                    <span className="ig-tile-title">
+                      <svg className="ig-tile-icon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7Z" />
+                      </svg>
+                      {t('profile.savedPlaces')}
+                    </span>
                   </button>
                   {displayRole === 'host' ? (
-                    <button className="ig-action-btn" onClick={() => navigate('/dashboard')}>
-                      {t('profile.hostDashboard')}
+                    <button className="ig-action-btn ig-tile" onClick={() => navigate('/dashboard')}>
+                      <span className="ig-tile-title">
+                        <svg className="ig-tile-icon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                          <rect x="3" y="3" width="7" height="9" rx="1.5" />
+                          <rect x="14" y="3" width="7" height="5" rx="1.5" />
+                          <rect x="14" y="12" width="7" height="9" rx="1.5" />
+                          <rect x="3" y="16" width="7" height="5" rx="1.5" />
+                        </svg>
+                        {t('profile.hostDashboard')}
+                      </span>
                     </button>
                   ) : (
-                    <button className="ig-action-btn" onClick={() => navigate('/become-host')}>
-                      {t('profile.becomeHost')}
+                    <button className="ig-action-btn ig-tile" onClick={() => navigate('/become-host')}>
+                      <span className="ig-tile-title">
+                        <svg className="ig-tile-icon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                          <path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1Z" />
+                        </svg>
+                        {t('profile.becomeHost')}
+                      </span>
                     </button>
                   )}
 
