@@ -393,13 +393,10 @@ button.pc-grid-cell {
   border: none;
 }
 
-.pc-view-all {
-  align-self: flex-start;
-  padding: 0;
-  background: none;
-  color: var(--pc-muted);
-  font-size: 0.84rem;
-  font-weight: 600;
+/* Comment button while its thread is open */
+.pc-action.is-active {
+  background: #E7EFE9;
+  color: var(--primary-color);
 }
 
 .pc-comments {

@@ -281,9 +281,12 @@ const PostCard: React.FC<PostCardProps> = ({ post, onUpdate, onDelete, onTagClic
     );
   };
 
+  // Comments stay folded away until the reader asks for them
   const handleCommentsClick = () => {
-    if (onOpen) onOpen();
-    else setShowComments(s => !s);
+    const next = !showComments;
+    setShowComments(next);
+    if (!next) setReplyingTo(null);
+    else if (user) setTimeout(() => commentInputRef.current?.focus(), 40);
   };
 
   const mapUrl = post.lat && post.lng
@@ -307,7 +310,7 @@ const PostCard: React.FC<PostCardProps> = ({ post, onUpdate, onDelete, onTagClic
     list.push(c);
     repliesByParent.set(c.parentId, list);
   });
-  const visibleTopComments = showComments ? topLevelComments : topLevelComments.slice(-2);
+  const visibleTopComments = topLevelComments;
 
   const authorProfilePath = isOwner ? '/profile' : `/profile/${post.userId}`;
   const myAvatar = user
@@ -456,11 +459,16 @@ const PostCard: React.FC<PostCardProps> = ({ post, onUpdate, onDelete, onTagClic
           aria-pressed={hasLiked}
         >
           <HeartIcon filled={hasLiked} size={18} />
-          <span>{likeCount > 0 ? `${likeCount} · ${t('post.like')}` : t('post.like')}</span>
+          <span>{likeCount > 0 ? likeCount : t('post.like')}</span>
         </button>
-        <button className="pc-action" onClick={() => commentInputRef.current ? commentInputRef.current.focus() : handleCommentsClick()}>
+        <button
+          className={`pc-action${showComments ? ' is-active' : ''}`}
+          onClick={handleCommentsClick}
+          aria-expanded={showComments}
+          aria-label={t('post.comment')}
+        >
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinejoin="round" aria-hidden="true"><path d="M20.5 11.6a8.4 8.4 0 0 1-12.3 7.5L3.5 20.5l1.4-4.6A8.4 8.4 0 1 1 20.5 11.6z"/></svg>
-          <span>{comments.length > 0 ? `${comments.length} · ${t('post.comment')}` : t('post.comment')}</span>
+          <span>{comments.length > 0 ? comments.length : t('post.comment')}</span>
         </button>
         <div className="pc-share-wrap" ref={shareRef}>
           <button className="pc-action" type="button" onClick={() => setShowShareMenu(v => !v)} aria-expanded={showShareMenu}>
@@ -480,13 +488,8 @@ const PostCard: React.FC<PostCardProps> = ({ post, onUpdate, onDelete, onTagClic
         </div>
       </div>
 
-      {(visibleTopComments.length > 0 || user) && (
+      {showComments && (visibleTopComments.length > 0 || user) && (
         <div className="pc-comments-area">
-          {topLevelComments.length > 2 && !showComments && (
-            <button className="pc-view-all" onClick={handleCommentsClick}>
-              {t('post.viewAll', { count: comments.length })}
-            </button>
-          )}
 
           {visibleTopComments.length > 0 && (
             <ul className="pc-comments">
