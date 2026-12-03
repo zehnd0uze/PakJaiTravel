@@ -474,18 +474,6 @@
   color: var(--text-secondary);
 }
 
-.collection-sort-wrap select {
-  height: 36px;
-  padding: 0 12px;
-  border-radius: 8px;
-  border: none;
-  background: rgba(24, 36, 28, 0.04);
-  font-family: var(--font-body);
-  font-size: 0.875rem;
-  font-weight: 500;
-  color: var(--text-primary);
-  cursor: pointer;
-}
 
 .destinations-grid {
   display: grid;

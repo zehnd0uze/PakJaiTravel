@@ -170,22 +170,9 @@
   cursor: pointer;
 }
 
-.h-tonal-select {
-  padding: 9px 16px;
-  border-radius: 999px;
-  border: none;
-  background: rgba(24, 36, 28, 0.045);
-  font-family: var(--font-body);
-  font-size: 0.86rem;
-  font-weight: 500;
-  color: #1C2720;
-  outline: none;
-  cursor: pointer;
-  transition: background-color 0.2s ease;
-}
-
-.h-tonal-select:hover {
-  background: rgba(24, 36, 28, 0.08);
+.h-select .select-menu-button {
+  height: 38px;
+  padding-left: 16px;
 }
 
 .h-reset-btn {
@@ -511,7 +498,7 @@
     min-width: 0;
   }
 
-  .h-tonal-select {
+  .h-select {
     flex: 1 1 135px;
     min-width: 0;
   }
@@ -533,7 +520,7 @@
   }
 
   .h-search-inline,
-  .h-tonal-select {
+  .h-select {
     flex: 1 1 100%;
   }
 }

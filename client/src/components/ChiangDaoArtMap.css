@@ -53,7 +53,6 @@
 
 .cd-zone-chip:focus-visible,
 .cd-list-card:focus-visible,
-.cd-segmented button:focus-visible,
 .cd-toggle:focus-visible,
 .cd-pin:focus-visible,
 .cd-cluster:focus-visible {
@@ -248,15 +247,6 @@
   gap: 8px;
 }
 
-.cd-segmented {
-  display: inline-flex;
-  padding: 4px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.95);
-  box-shadow: 0 4px 16px rgba(18, 34, 25, 0.14);
-}
-
-.cd-segmented button,
 .cd-toggle {
   padding: 7px 14px;
   border-radius: 999px;
@@ -267,11 +257,6 @@
   font-weight: 600;
   cursor: pointer;
   transition: background-color 0.2s ease, color 0.2s ease;
-}
-
-.cd-segmented button.active {
-  background: #2C4C3B;
-  color: #FFFFFF;
 }
 
 .cd-toggle {
@@ -397,251 +382,6 @@
 .cd-cluster:hover strong,
 .cd-cluster:hover span {
   color: #FFFFFF;
-}
-
-/* ── Illustrated map ── */
-.cd-art-stage {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
-  touch-action: none;
-  background: #F4EDE1;
-}
-
-.cd-art-stage.can-pan {
-  cursor: grab;
-}
-
-.cd-art-stage.is-dragging {
-  cursor: grabbing;
-}
-
-.cd-art-viewport {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  transform-origin: 0 0;
-  will-change: transform;
-  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.cd-art-viewport.no-transition {
-  transition: none;
-}
-
-.cd-art-img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-  user-select: none;
-  pointer-events: none;
-  filter: contrast(1.06) saturate(1.08);
-}
-
-.cd-art-stage::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  box-shadow: inset 0 0 48px rgba(24, 46, 35, 0.16);
-  z-index: 9;
-}
-
-.cd-art-svg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  z-index: 2;
-}
-
-@keyframes cdMistDrift {
-  0%, 100% { transform: translateX(0); opacity: 0.72; }
-  50% { transform: translateX(22px); opacity: 0.95; }
-}
-
-.cd-art-mist {
-  animation: cdMistDrift 14s ease-in-out infinite;
-}
-
-.cd-art-mist-2 {
-  animation-delay: -6s;
-  animation-duration: 18s;
-}
-
-.cd-art-landmark {
-  position: absolute;
-  z-index: 3;
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  pointer-events: none;
-  font-size: 0.72rem;
-  font-weight: 600;
-  white-space: nowrap;
-  letter-spacing: 0.03em;
-  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.cd-art-landmark-peak {
-  color: #264234;
-  background: rgba(255, 252, 246, 0.78);
-  backdrop-filter: blur(6px);
-  padding: 4px 10px;
-  border-radius: 999px;
-  box-shadow: 0 2px 10px rgba(20, 38, 29, 0.1);
-}
-
-.cd-art-landmark-river {
-  color: #1F5B63;
-  font-style: italic;
-  text-shadow: 0 0 6px rgba(255, 252, 246, 0.95), 0 0 12px rgba(255, 252, 246, 0.9);
-}
-
-.cd-art-label {
-  position: absolute;
-  z-index: 4;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 10px 4px 11px;
-  border-radius: 999px;
-  border: 1px solid rgba(44, 76, 59, 0.14);
-  background: rgba(255, 252, 246, 0.88);
-  backdrop-filter: blur(6px);
-  color: #1A3124;
-  font-family: var(--font-heading, 'Outfit', sans-serif);
-  font-size: 0.74rem;
-  font-weight: 700;
-  white-space: nowrap;
-  cursor: pointer;
-  box-shadow: 0 3px 12px rgba(16, 32, 23, 0.14);
-  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.cd-art-label em {
-  font-style: normal;
-  font-size: 0.68rem;
-  font-weight: 700;
-  padding: 1px 6px;
-  border-radius: 999px;
-  background: rgba(44, 76, 59, 0.1);
-  color: #2C4C3B;
-}
-
-.cd-art-label:hover,
-.cd-art-label.active {
-  background: #2C4C3B;
-  border-color: #2C4C3B;
-  color: #FFFFFF;
-}
-
-.cd-art-label:hover em,
-.cd-art-label.active em {
-  background: rgba(255, 255, 255, 0.22);
-  color: #FFFFFF;
-}
-
-.cd-art-pin {
-  position: absolute;
-  z-index: 5;
-  transform-origin: bottom center;
-  transition: background-color 0.15s ease, color 0.15s ease, scale 0.15s ease, transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.cd-art-pin-tip {
-  position: absolute;
-  bottom: calc(100% + 6px);
-  left: 50%;
-  transform: translateX(-50%);
-  padding: 4px 10px;
-  border-radius: 8px;
-  background: #16261E;
-  color: #FFFFFF;
-  font-size: 0.72rem;
-  font-weight: 600;
-  white-space: nowrap;
-  pointer-events: none;
-  box-shadow: 0 6px 16px rgba(16, 32, 23, 0.28);
-}
-
-.cd-art-viewport.no-transition .cd-art-pin,
-.cd-art-viewport.no-transition .cd-art-label,
-.cd-art-viewport.no-transition .cd-art-landmark {
-  transition: none;
-}
-
-.cd-art-compass {
-  position: absolute;
-  top: 14px;
-  right: 14px;
-  z-index: 10;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  color: #2C4C3B;
-  background: rgba(255, 252, 246, 0.82);
-  backdrop-filter: blur(6px);
-  padding: 5px;
-  border-radius: 50%;
-  box-shadow: 0 4px 14px rgba(16, 32, 23, 0.12);
-  pointer-events: none;
-}
-
-.cd-art-compass span {
-  position: absolute;
-  top: -5px;
-  font-size: 0.6rem;
-  font-weight: 800;
-  color: #C2704E;
-  background: #FFFCF6;
-  padding: 0 3px;
-  border-radius: 4px;
-}
-
-.cd-art-pin.is-active,
-.cd-art-pin.is-hovered {
-  z-index: 8;
-}
-
-.cd-art-zoom {
-  position: absolute;
-  right: 14px;
-  bottom: 14px;
-  z-index: 10;
-  display: flex;
-  flex-direction: column;
-  border-radius: 12px;
-  overflow: hidden;
-  background: #FFFFFF;
-  box-shadow: 0 4px 16px rgba(16, 32, 23, 0.16);
-}
-
-.cd-art-zoom button {
-  width: 34px;
-  height: 34px;
-  border: none;
-  background: transparent;
-  color: #16261E;
-  font-size: 1.1rem;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.cd-art-zoom button + button {
-  border-top: 1px solid rgba(44, 76, 59, 0.1);
-}
-
-.cd-art-zoom button:hover:not(:disabled) {
-  background: rgba(44, 76, 59, 0.08);
-}
-
-.cd-art-zoom button:disabled {
-  opacity: 0.35;
-  cursor: default;
 }
 
 /* ── Preview card (on the map) ── */
@@ -802,19 +542,9 @@
     gap: 6px;
   }
 
-  .cd-segmented button,
   .cd-toggle {
     padding: 6px 10px;
     font-size: 0.76rem;
-  }
-
-  .cd-art-compass {
-    display: none;
-  }
-
-  .cd-art-label {
-    font-size: 0.68rem;
-    padding: 3px 8px;
   }
 
   .cd-pin {

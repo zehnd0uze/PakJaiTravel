@@ -1,0 +1,105 @@
+/* ── SelectMenu: styled select with a site-matched open list ── */
+.select-menu {
+  position: relative;
+  display: inline-flex;
+  min-width: 0;
+}
+
+.select-menu-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  height: 36px;
+  padding: 0 12px 0 14px;
+  border: none;
+  border-radius: 999px;
+  background: rgba(24, 36, 28, 0.045);
+  font-family: var(--font-body);
+  font-size: 0.86rem;
+  font-weight: 500;
+  color: #1C2720;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.select-menu-button:hover,
+.select-menu-button[aria-expanded='true'] {
+  background: rgba(24, 36, 28, 0.08);
+}
+
+.select-menu-button:focus-visible {
+  outline: 2px solid var(--primary-color);
+  outline-offset: 2px;
+}
+
+.select-menu-value {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.select-menu-chevron {
+  flex-shrink: 0;
+  color: var(--text-secondary);
+  transition: transform 0.2s ease;
+}
+
+.select-menu-button[aria-expanded='true'] .select-menu-chevron {
+  transform: rotate(180deg);
+}
+
+.select-menu-list {
+  position: absolute;
+  top: calc(100% + 6px);
+  z-index: 40;
+  min-width: max(100%, 180px);
+  max-height: 280px;
+  overflow-y: auto;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  background: #FFFFFF;
+  border-radius: 14px;
+  box-shadow:
+    0 0 0 1px rgba(24, 36, 28, 0.06),
+    0 12px 32px -12px rgba(20, 36, 27, 0.28);
+  outline: none;
+  animation: select-menu-in 0.14s ease-out;
+}
+
+.select-menu-list--start { left: 0; }
+.select-menu-list--end { right: 0; }
+
+@keyframes select-menu-in {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.select-menu-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  font-size: 0.875rem;
+  color: #1C2720;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.select-menu-option.is-active {
+  background: rgba(24, 36, 28, 0.05);
+}
+
+.select-menu-option.is-selected {
+  color: var(--primary-color);
+  font-weight: 500;
+}
+
+.select-menu-option svg {
+  flex-shrink: 0;
+}

@@ -7,6 +7,7 @@ import { AirbnbCard } from '../components/AirbnbCard';
 import { VerifiedBadge } from '../components/VerifiedBadge';
 import { ChiangDaoArtMap } from '../components/ChiangDaoArtMap';
 import { useChiangDaoWeather, weatherCodeToKey } from '../hooks/useChiangDaoWeather';
+import { SelectMenu } from '../components/SelectMenu';
 
 interface Property {
   id: string;
@@ -430,15 +431,17 @@ export const Home: React.FC = () => {
 
             <div className="collection-sort-wrap">
               <label htmlFor="home-sort-select">{t('home.sort.label')}</label>
-              <select
+              <SelectMenu
                 id="home-sort-select"
+                align="end"
                 value={sortBy}
-                onChange={(e) => setSortBy(e.target.value as any)}
-              >
-                <option value="recommended">{t('home.sort.recommended')}</option>
-                <option value="price_asc">{t('home.sort.priceAsc')}</option>
-                <option value="rating">{t('home.sort.rating')}</option>
-              </select>
+                onChange={(v) => setSortBy(v as typeof sortBy)}
+                options={[
+                  { value: 'recommended', label: t('home.sort.recommended') },
+                  { value: 'price_asc', label: t('home.sort.priceAsc') },
+                  { value: 'rating', label: t('home.sort.rating') },
+                ]}
+              />
             </div>
           </div>
 

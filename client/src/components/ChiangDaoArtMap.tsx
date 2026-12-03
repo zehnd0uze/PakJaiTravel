@@ -6,6 +6,9 @@ import { type Property } from '../types';
 import { CHIANG_DAO_ATLAS_STAYS, type ChiangDaoZoneId } from '../utils/chiangDaoStays';
 import { useSavedStays } from '../hooks/useSavedStays';
 import './ChiangDaoArtMap.css';
+// MapLibre finds its worker next to its own bundle, which Vite moves; point it at
+// the real file so terrain (elevation) tiles can be decoded
+import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 
 interface ChiangDaoArtMapProps {
   properties: Property[];
@@ -13,28 +16,30 @@ interface ChiangDaoArtMapProps {
 }
 
 type ZoneFilterId = 'all' | ChiangDaoZoneId;
-type ViewMode = 'map' | 'illustrated';
 type MapLibreModule = typeof import('maplibre-gl');
 
 interface ZoneMeta {
   id: ZoneFilterId;
   label: string;
   camera: { center: [number, number]; zoom: number };
-  artLabelPos?: { x: number; y: number };
-  artFocus: { x: number; y: number; zoom: number };
 }
 
 const ZONES: ZoneMeta[] = [
-  { id: 'all', label: 'All areas', camera: { center: [98.86, 19.37], zoom: 11.2 }, artFocus: { x: 50, y: 50, zoom: 1 } },
-  { id: 'nalao', label: 'Ban Na Lao Mai', camera: { center: [98.8672, 19.3712], zoom: 14.6 }, artLabelPos: { x: 23, y: 26 }, artFocus: { x: 23, y: 36, zoom: 2.1 } },
-  { id: 'muangkong', label: 'Muang Kong', camera: { center: [98.7095, 19.3832], zoom: 14 }, artLabelPos: { x: 14, y: 66 }, artFocus: { x: 14, y: 77, zoom: 2.2 } },
-  { id: 'maemae', label: 'Ban Mae Mae', camera: { center: [98.8878, 19.3228], zoom: 14.6 }, artLabelPos: { x: 84, y: 12 }, artFocus: { x: 84, y: 27, zoom: 2.1 } },
-  { id: 'tham', label: 'Ban Tham', camera: { center: [98.9272, 19.3925], zoom: 14.2 }, artLabelPos: { x: 55, y: 42 }, artFocus: { x: 56, y: 60, zoom: 2.1 } },
-  { id: 'town', label: 'Town & Riverside', camera: { center: [98.9665, 19.3642], zoom: 14 }, artLabelPos: { x: 74, y: 92 }, artFocus: { x: 75, y: 76, zoom: 2.1 } },
+  { id: 'all', label: 'All areas', camera: { center: [98.86, 19.37], zoom: 11.2 } },
+  { id: 'nalao', label: 'Ban Na Lao Mai', camera: { center: [98.8672, 19.3712], zoom: 14.6 } },
+  { id: 'muangkong', label: 'Muang Kong', camera: { center: [98.7095, 19.3832], zoom: 14 } },
+  { id: 'maemae', label: 'Ban Mae Mae', camera: { center: [98.8878, 19.3228], zoom: 14.6 } },
+  { id: 'tham', label: 'Ban Tham', camera: { center: [98.9272, 19.3925], zoom: 14.2 } },
+  { id: 'town', label: 'Town & Riverside', camera: { center: [98.9665, 19.3642], zoom: 14 } },
 ];
 
-const PITCH_3D = 55;
-const TERRAIN = { source: 'terrainDem', exaggeration: 1.5 };
+// 3D uses real elevation (Terrarium DEM), exaggerated so Doi Luang Chiang Dao
+// (2,175 m) rises off the valley instead of reading as a tilted flat map
+const PITCH_3D = 62;
+const BEARING_3D = -25;
+const TERRAIN = { source: 'terrainDem', exaggeration: 2.2 };
+/** where 3D looks from when switched on while zoomed out: across the valley at the peak */
+const DOI_LUANG_3D = { center: [98.885, 19.385] as [number, number], zoom: 12.3 };
 const DEM_TILES = ['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'];
 
 const buildMapStyle = (): StyleSpecification => ({
@@ -60,7 +65,7 @@ const buildMapStyle = (): StyleSpecification => ({
       paint: {
         'hillshade-shadow-color': '#28463A',
         'hillshade-highlight-color': '#FFF8EE',
-        'hillshade-exaggeration': 0.28,
+        'hillshade-exaggeration': 0.5,
       },
     },
   ],
@@ -73,18 +78,6 @@ const buildMapStyle = (): StyleSpecification => ({
     'fog-ground-blend': 0.2,
   },
 });
-
-const MIN_ART_ZOOM = 1;
-const MAX_ART_ZOOM = 2.8;
-const clampPan = (val: number, zoom: number) => Math.min(0, Math.max(100 - 100 * zoom, val));
-
-const ZONE_ART_DEFAULTS: Record<ChiangDaoZoneId, { x: number; y: number }> = {
-  nalao: { x: 24, y: 44 },
-  muangkong: { x: 18, y: 74 },
-  maemae: { x: 64, y: 48 },
-  tham: { x: 52, y: 72 },
-  town: { x: 84, y: 82 },
-};
 
 const inferZone = (prop: Property, index: number): ChiangDaoZoneId => {
   const hay = `${prop.name || ''} ${prop.location || ''} ${prop.district || ''} ${prop.description || ''}`.toLowerCase();
@@ -111,8 +104,6 @@ interface MappedStay {
   zoneLabel: string;
   lat: number;
   lng: number;
-  artX: number;
-  artY: number;
 }
 
 export const ChiangDaoArtMap: React.FC<ChiangDaoArtMapProps> = ({ properties }) => {
@@ -120,7 +111,6 @@ export const ChiangDaoArtMap: React.FC<ChiangDaoArtMapProps> = ({ properties }) 
   const navigate = useNavigate();
   const { isSaved, toggleSaved } = useSavedStays();
   const [activeZone, setActiveZone] = useState<ZoneFilterId>('all');
-  const [viewMode, setViewMode] = useState<ViewMode>('map');
   const [is3D, setIs3D] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -139,20 +129,6 @@ export const ChiangDaoArtMap: React.FC<ChiangDaoArtMapProps> = ({ properties }) 
   const markersRef = useRef<MLMarker[]>([]);
   const [mapReady, setMapReady] = useState(false);
 
-  // Illustrated map pan / zoom / pinch
-  const [artZoom, setArtZoom] = useState(1);
-  const [artPan, setArtPan] = useState({ x: 0, y: 0 });
-  const [isDragging, setIsDragging] = useState(false);
-  const stageRef = useRef<HTMLDivElement>(null);
-  const artStateRef = useRef({ zoom: 1, panX: 0, panY: 0 });
-  const dragStartRef = useRef<{ x: number; y: number; panX: number; panY: number } | null>(null);
-  const activePointersRef = useRef<Map<number, { x: number; y: number }>>(new Map());
-  const pinchStartRef = useRef<{ dist: number; zoom: number; panX: number; panY: number; midX: number; midY: number } | null>(null);
-
-  useEffect(() => {
-    artStateRef.current = { zoom: artZoom, panX: artPan.x, panY: artPan.y };
-  }, [artZoom, artPan]);
-
   // ── Data: live Supabase stays + curated Chiang Dao directory ──
   const allStays = useMemo<MappedStay[]>(() => {
     const live = properties.filter(p => {
@@ -167,15 +143,12 @@ export const ChiangDaoArtMap: React.FC<ChiangDaoArtMapProps> = ({ properties }) 
       seen.add((p.name || '').trim().toLowerCase());
       const zoneId = inferZone(p, idx);
       const zone = ZONES.find(z => z.id === zoneId)!;
-      const art = ZONE_ART_DEFAULTS[zoneId];
       combined.push({
         prop: p,
         zoneId,
         zoneLabel: zone.label,
         lat: Number((p as any).lat) || zone.camera.center[1] + ((idx % 3) - 1) * 0.004,
         lng: Number((p as any).lng) || zone.camera.center[0] + (Math.floor(idx / 3) - 0.5) * 0.004,
-        artX: Math.min(88, Math.max(14, art.x + ((idx % 3) - 1) * 4)),
-        artY: Math.min(86, Math.max(22, art.y + (Math.floor(idx / 3) - 0.5) * 4)),
       });
     });
 
@@ -189,8 +162,6 @@ export const ChiangDaoArtMap: React.FC<ChiangDaoArtMapProps> = ({ properties }) 
         zoneLabel: stay.zoneLabel,
         lat: stay.lat,
         lng: stay.lng,
-        artX: stay.artX,
-        artY: stay.artY,
       });
     });
 
@@ -228,175 +199,20 @@ export const ChiangDaoArtMap: React.FC<ChiangDaoArtMapProps> = ({ properties }) 
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
-  // ── Illustrated map helpers ──
-  const focusArtPoint = useCallback((x: number, y: number, zoom: number) => {
-    const z = Math.min(MAX_ART_ZOOM, Math.max(MIN_ART_ZOOM, zoom));
-    setArtZoom(z);
-    setArtPan({ x: clampPan(50 - x * z, z), y: clampPan(50 - y * z, z) });
-  }, []);
+  // ── Selection actions (shared by list and pins) ──
+  const selectZone = useCallback((zoneId: ZoneFilterId) => setActiveZone(zoneId), []);
 
-  const stepArtZoom = (delta: number) => {
-    const next = Number(Math.min(MAX_ART_ZOOM, Math.max(MIN_ART_ZOOM, artZoom + delta)).toFixed(2));
-    const cx = (50 - artPan.x) / artZoom;
-    const cy = (50 - artPan.y) / artZoom;
-    setArtZoom(next);
-    setArtPan({ x: clampPan(50 - cx * next, next), y: clampPan(50 - cy * next, next) });
-  };
-
-  // Mouse-wheel & trackpad pinch zoom on the illustrated map (zooms toward cursor)
-  useEffect(() => {
-    if (viewMode !== 'illustrated') return;
-    const stage = stageRef.current;
-    if (!stage) return;
-    let wheelTimer: number | undefined;
-
-    const handleWheel = (e: WheelEvent) => {
-      e.preventDefault();
-      const rect = stage.getBoundingClientRect();
-      const cursorX = ((e.clientX - rect.left) / rect.width) * 100;
-      const cursorY = ((e.clientY - rect.top) / rect.height) * 100;
-
-      const { zoom, panX, panY } = artStateRef.current;
-      const factor = e.ctrlKey ? -e.deltaY * 0.01 : -e.deltaY * 0.0022;
-      const nextZoom = Number(Math.min(MAX_ART_ZOOM, Math.max(MIN_ART_ZOOM, zoom * (1 + factor))).toFixed(3));
-      if (nextZoom === zoom) return;
-
-      const mapX = (cursorX - panX) / zoom;
-      const mapY = (cursorY - panY) / zoom;
-      const nextPanX = clampPan(cursorX - mapX * nextZoom, nextZoom);
-      const nextPanY = clampPan(cursorY - mapY * nextZoom, nextZoom);
-
-      artStateRef.current = { zoom: nextZoom, panX: nextPanX, panY: nextPanY };
-      setIsDragging(true);
-      setArtZoom(nextZoom);
-      setArtPan({ x: nextPanX, y: nextPanY });
-      window.clearTimeout(wheelTimer);
-      wheelTimer = window.setTimeout(() => setIsDragging(false), 120);
-    };
-
-    stage.addEventListener('wheel', handleWheel, { passive: false });
-    return () => {
-      window.clearTimeout(wheelTimer);
-      stage.removeEventListener('wheel', handleWheel);
-    };
-  }, [viewMode]);
-
-  const onStagePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    if ((e.target as HTMLElement).closest('button')) return;
-    e.currentTarget.setPointerCapture(e.pointerId);
-    activePointersRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
-
-    if (activePointersRef.current.size === 2) {
-      const pts = Array.from(activePointersRef.current.values());
-      const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
-      const rect = stageRef.current?.getBoundingClientRect();
-      if (rect && dist > 0) {
-        const midX = (((pts[0].x + pts[1].x) / 2 - rect.left) / rect.width) * 100;
-        const midY = (((pts[0].y + pts[1].y) / 2 - rect.top) / rect.height) * 100;
-        pinchStartRef.current = { dist, zoom: artZoom, panX: artPan.x, panY: artPan.y, midX, midY };
-        dragStartRef.current = null;
-        setIsDragging(true);
-      }
-      return;
-    }
-
-    if (e.button === 0 && artZoom > 1.01) {
-      setIsDragging(true);
-      dragStartRef.current = { x: e.clientX, y: e.clientY, panX: artPan.x, panY: artPan.y };
-    }
-  };
-
-  const onStagePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    const stage = stageRef.current;
-    if (!stage) return;
-
-    if (activePointersRef.current.has(e.pointerId)) {
-      activePointersRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    }
-
-    // Two-finger pinch zoom
-    const pinch = pinchStartRef.current;
-    if (pinch && activePointersRef.current.size === 2) {
-      const pts = Array.from(activePointersRef.current.values());
-      const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
-      const nextZoom = Number(Math.min(MAX_ART_ZOOM, Math.max(MIN_ART_ZOOM, pinch.zoom * (dist / pinch.dist))).toFixed(3));
-      const mapX = (pinch.midX - pinch.panX) / pinch.zoom;
-      const mapY = (pinch.midY - pinch.panY) / pinch.zoom;
-      setArtZoom(nextZoom);
-      setArtPan({
-        x: clampPan(pinch.midX - mapX * nextZoom, nextZoom),
-        y: clampPan(pinch.midY - mapY * nextZoom, nextZoom),
-      });
-      return;
-    }
-
-    // Single-finger / mouse grab-hand pan
-    const start = dragStartRef.current;
-    if (!start) return;
-    const rect = stage.getBoundingClientRect();
-    setArtPan({
-      x: clampPan(start.panX + ((e.clientX - start.x) / rect.width) * 100, artZoom),
-      y: clampPan(start.panY + ((e.clientY - start.y) / rect.height) * 100, artZoom),
+  const selectStay = useCallback((stay: MappedStay) => {
+    setSelectedId(stay.prop.id);
+    mapRef.current?.easeTo({
+      center: [stay.lng, stay.lat],
+      zoom: Math.max(mapRef.current.getZoom(), 14.2),
+      duration: 800,
     });
-  };
-
-  const onStagePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
-    activePointersRef.current.delete(e.pointerId);
-    if (activePointersRef.current.size < 2) pinchStartRef.current = null;
-    if (activePointersRef.current.size === 0) {
-      dragStartRef.current = null;
-      setIsDragging(false);
-    }
-  };
-
-  const onStageDoubleClick = (e: React.MouseEvent<HTMLDivElement>) => {
-    if ((e.target as HTMLElement).closest('button')) return;
-    const stage = stageRef.current;
-    if (!stage) return;
-    const rect = stage.getBoundingClientRect();
-    const clickX = ((e.clientX - rect.left) / rect.width) * 100;
-    const clickY = ((e.clientY - rect.top) / rect.height) * 100;
-    const mapX = (clickX - artPan.x) / artZoom;
-    const mapY = (clickY - artPan.y) / artZoom;
-    const nextZoom = artZoom < 1.9 ? 2.1 : MIN_ART_ZOOM;
-    focusArtPoint(mapX, mapY, nextZoom);
-  };
-
-  const resetArtView = () => {
-    setActiveZone('all');
-    setSelectedId(null);
-    focusArtPoint(50, 50, MIN_ART_ZOOM);
-  };
-
-  // ── Selection actions (shared by list, pins, clusters) ──
-  const selectZone = useCallback(
-    (zoneId: ZoneFilterId) => {
-      setActiveZone(zoneId);
-      const meta = ZONES.find(z => z.id === zoneId) || ZONES[0];
-      focusArtPoint(meta.artFocus.x, meta.artFocus.y, meta.artFocus.zoom);
-    },
-    [focusArtPoint]
-  );
-
-  const selectStay = useCallback(
-    (stay: MappedStay) => {
-      setSelectedId(stay.prop.id);
-      if (viewMode === 'illustrated') {
-        focusArtPoint(stay.artX, stay.artY, Math.max(artZoom, 2.1));
-      } else if (mapRef.current) {
-        mapRef.current.easeTo({
-          center: [stay.lng, stay.lat],
-          zoom: Math.max(mapRef.current.getZoom(), 14.2),
-          duration: 800,
-        });
-      }
-    },
-    [viewMode, artZoom, focusArtPoint]
-  );
+  }, []);
 
   // ── 3D map: lazy-load MapLibre only when the map view is shown ──
   useEffect(() => {
-    if (viewMode !== 'map') return;
     let cancelled = false;
     let map: MLMap | null = null;
 
@@ -405,6 +221,7 @@ export const ChiangDaoArtMap: React.FC<ChiangDaoArtMapProps> = ({ properties }) 
       await import('maplibre-gl/dist/maplibre-gl.css');
       if (cancelled || !mapContainerRef.current) return;
 
+      ml.setWorkerUrl(maplibreWorkerUrl);
       mlRef.current = ml;
       const zone = ZONES.find(z => z.id === activeZone) || ZONES[0];
       map = new ml.Map({
@@ -412,8 +229,8 @@ export const ChiangDaoArtMap: React.FC<ChiangDaoArtMapProps> = ({ properties }) 
         style: buildMapStyle(),
         center: zone.camera.center,
         zoom: zone.camera.zoom,
-        pitch: is3D ? PITCH_3D : 0,
-        bearing: is3D ? -15 : 0,
+        pitch: 0,
+        bearing: 0,
         maxPitch: 70,
         minZoom: 9.5,
         maxZoom: 17,
@@ -443,7 +260,7 @@ export const ChiangDaoArtMap: React.FC<ChiangDaoArtMapProps> = ({ properties }) 
       setMapReady(false);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [viewMode]);
+  }, []);
 
   // Fly to the chosen area
   useEffect(() => {
@@ -452,7 +269,7 @@ export const ChiangDaoArtMap: React.FC<ChiangDaoArtMapProps> = ({ properties }) 
     map.flyTo({ center: activeZoneMeta.camera.center, zoom: activeZoneMeta.camera.zoom, duration: 900, essential: true });
   }, [activeZoneMeta, mapReady]);
 
-  // 3D on/off
+  // 3D on/off: terrain + hill shading, and tilt toward the mountains
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !mapReady) return;
@@ -460,7 +277,13 @@ export const ChiangDaoArtMap: React.FC<ChiangDaoArtMapProps> = ({ properties }) 
       map.setLayoutProperty('hillshade', 'visibility', is3D ? 'visible' : 'none');
     }
     map.setTerrain(is3D ? TERRAIN : null);
-    map.easeTo({ pitch: is3D ? PITCH_3D : 0, bearing: is3D ? -15 : 0, duration: 600 });
+    const zoomedOut = map.getZoom() < 12;
+    map.easeTo({
+      pitch: is3D ? PITCH_3D : 0,
+      bearing: is3D ? BEARING_3D : 0,
+      ...(is3D && zoomedOut ? DOI_LUANG_3D : {}),
+      duration: 1200,
+    });
   }, [is3D, mapReady]);
 
   // Agoda-style price pins: always visible so users can scan prices & locations immediately
@@ -535,164 +358,17 @@ export const ChiangDaoArtMap: React.FC<ChiangDaoArtMapProps> = ({ properties }) 
           {/* ── Left: map ── */}
           <div className="cd-map-stage">
             <div className="cd-map-controls">
-              <div className="cd-segmented" role="group" aria-label={t('chiangDaoMap.mapStyleLabel')}>
-                <button type="button" className={viewMode === 'map' ? 'active' : ''} onClick={() => setViewMode('map')}>
-                  {t('chiangDaoMap.modeMap')}
-                </button>
-                <button
-                  type="button"
-                  className={viewMode === 'illustrated' ? 'active' : ''}
-                  onClick={() => setViewMode('illustrated')}
-                >
-                  {t('chiangDaoMap.modeIllustrated')}
-                </button>
-              </div>
-
-              {viewMode === 'map' && (
-                <button
-                  type="button"
-                  className={`cd-toggle ${is3D ? 'active' : ''}`}
-                  aria-pressed={is3D}
-                  onClick={() => setIs3D(v => !v)}
-                >
-                  {t('chiangDaoMap.mode3D')}
-                </button>
-              )}
+              <button
+                type="button"
+                className={`cd-toggle ${is3D ? 'active' : ''}`}
+                aria-pressed={is3D}
+                onClick={() => setIs3D(v => !v)}
+              >
+                {t('chiangDaoMap.mode3D')}
+              </button>
             </div>
 
-            {viewMode === 'map' ? (
-              <div ref={mapContainerRef} className="cd-map-canvas" />
-            ) : (
-              <div
-                ref={stageRef}
-                className={`cd-art-stage ${artZoom > 1.01 ? 'can-pan' : ''} ${isDragging ? 'is-dragging' : ''}`}
-                onPointerDown={onStagePointerDown}
-                onPointerMove={onStagePointerMove}
-                onPointerUp={onStagePointerUp}
-                onPointerCancel={onStagePointerUp}
-                onDoubleClick={onStageDoubleClick}
-                onClick={e => {
-                  if (!(e.target as HTMLElement).closest('button')) setSelectedId(null);
-                }}
-              >
-                <div
-                  className={`cd-art-viewport ${isDragging ? 'no-transition' : ''}`}
-                  style={{ transform: `translate3d(${artPan.x}%, ${artPan.y}%, 0) scale(${artZoom})` }}
-                >
-                  <img src="/chiangdao-art-map.jpg" alt={t('chiangDaoMap.modeIllustrated')} className="cd-art-img" draggable={false} />
-
-                  {/* Subtle crisp SVG cartographic layer (contours, drifting mist, scenic accents) */}
-                  <svg className="cd-art-svg" viewBox="0 0 1000 562" preserveAspectRatio="none" aria-hidden="true">
-                    <defs>
-                      <linearGradient id="cd-mist-grad" x1="0" y1="0" x2="1" y2="0">
-                        <stop offset="0%" stopColor="#FFFDF8" stopOpacity="0" />
-                        <stop offset="50%" stopColor="#FFFDF8" stopOpacity="0.45" />
-                        <stop offset="100%" stopColor="#FFFDF8" stopOpacity="0" />
-                      </linearGradient>
-                    </defs>
-                    <g fill="none" stroke="#2C4C3B" strokeOpacity="0.14" strokeWidth="1" strokeDasharray="4 5">
-                      <ellipse cx="220" cy="145" rx="145" ry="52" />
-                      <ellipse cx="220" cy="145" rx="200" ry="78" />
-                    </g>
-                    <ellipse className="cd-art-mist cd-art-mist-1" cx="240" cy="162" rx="135" ry="14" fill="url(#cd-mist-grad)" />
-                    <ellipse className="cd-art-mist cd-art-mist-2" cx="655" cy="185" rx="115" ry="12" fill="url(#cd-mist-grad)" />
-                  </svg>
-
-                  {/* Peak & River geographic landmarks */}
-                  <div
-                    className="cd-art-landmark cd-art-landmark-peak"
-                    style={{ left: '20%', top: '8%', transform: `translate(-50%, -50%) scale(${1 / artZoom})` }}
-                  >
-                    <svg viewBox="0 0 16 16" width="11" height="11" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-                      <path d="M2 13L8 3l6 10H2z" />
-                    </svg>
-                    <span>{t('chiangDaoMap.doiLuangPeak')}</span>
-                  </div>
-
-                  <div
-                    className="cd-art-landmark cd-art-landmark-river"
-                    style={{ left: '89%', top: '69%', transform: `translate(-50%, -50%) scale(${1 / artZoom})` }}
-                  >
-                    <span>{t('chiangDaoMap.maePingRiver')}</span>
-                  </div>
-
-                  {ZONES.filter(z => z.artLabelPos).map(zone => {
-                    const count = allStays.filter(s => s.zoneId === zone.id).length;
-                    return (
-                      <button
-                        key={zone.id}
-                        type="button"
-                        className={`cd-art-label ${activeZone === zone.id ? 'active' : ''}`}
-                        style={{
-                          left: `${zone.artLabelPos!.x}%`,
-                          top: `${zone.artLabelPos!.y}%`,
-                          transform: `translate(-50%, -50%) scale(${1 / artZoom})`,
-                        }}
-                        onClick={() => selectZone(activeZone === zone.id ? 'all' : zone.id)}
-                      >
-                        <span>{getZoneLabel(zone.id)}</span>
-                        <em>{count}</em>
-                      </button>
-                    );
-                  })}
-
-                  {visibleStays.map(stay => {
-                    const isActive = stay.prop.id === selectedId;
-                    const isHovered = stay.prop.id === hoveredId;
-                    const { primary } = splitName(stay.prop.name);
-                    return (
-                      <button
-                        key={stay.prop.id}
-                        type="button"
-                        className={`cd-pin cd-art-pin${isActive ? ' is-active' : ''}${isHovered ? ' is-hovered' : ''}`}
-                        style={{
-                          left: `${stay.artX}%`,
-                          top: `${stay.artY}%`,
-                          transform: `translate(-50%, -100%) scale(${1 / artZoom})`,
-                        }}
-                        onClick={() => selectStay(stay)}
-                        onMouseEnter={() => setHoveredId(stay.prop.id)}
-                        onMouseLeave={() => setHoveredId(null)}
-                        aria-label={`${primary}, ${formatPrice(stay.prop)}`}
-                      >
-                        {(isHovered || isActive) && (
-                          <span className="cd-art-pin-tip">{primary}</span>
-                        )}
-                        {formatPrice(stay.prop)}
-                      </button>
-                    );
-                  })}
-                </div>
-
-                {/* Minimal editorial compass rose */}
-                <div className="cd-art-compass" aria-hidden="true">
-                  <svg viewBox="0 0 36 36" width="32" height="32" fill="none">
-                    <circle cx="18" cy="18" r="16" stroke="currentColor" strokeWidth="1" strokeOpacity="0.35" />
-                    <path d="M18 5L20.5 16L18 18L15.5 16L18 5Z" fill="#C2704E" />
-                    <path d="M18 31L20.5 20L18 18L15.5 20L18 31Z" fill="currentColor" fillOpacity="0.45" />
-                    <circle cx="18" cy="18" r="1.6" fill="#2C4C3B" />
-                  </svg>
-                  <span>N</span>
-                </div>
-
-                <div className="cd-art-zoom" aria-label="Zoom">
-                  <button type="button" onClick={() => stepArtZoom(0.55)} disabled={artZoom >= MAX_ART_ZOOM} aria-label={t('chiangDaoMap.zoomIn')}>
-                    +
-                  </button>
-                  <button type="button" onClick={() => stepArtZoom(-0.55)} disabled={artZoom <= MIN_ART_ZOOM} aria-label={t('chiangDaoMap.zoomOut')}>
-                    −
-                  </button>
-                  {artZoom > 1.05 && (
-                    <button type="button" onClick={resetArtView} aria-label={t('chiangDaoMap.resetView')} title={t('chiangDaoMap.resetView')}>
-                      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                        <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
-                        <path d="M3 3v5h5" />
-                      </svg>
-                    </button>
-                  )}
-                </div>
-              </div>
-            )}
+            <div ref={mapContainerRef} className="cd-map-canvas" />
 
             {/* ── Preview card: appears only after the user picks a stay ── */}
             {selectedStay && (

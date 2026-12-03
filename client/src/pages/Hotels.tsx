@@ -6,6 +6,7 @@ import { VerifiedBadge } from '../components/VerifiedBadge';
 import { useSavedStays } from '../hooks/useSavedStays';
 import { CHIANG_DAO_ATLAS_STAYS } from '../utils/chiangDaoStays';
 import './Hotels.css';
+import { SelectMenu } from '../components/SelectMenu';
 
 interface Hotel {
   id: string;
@@ -272,42 +273,44 @@ export const Hotels: React.FC = () => {
             </div>
 
             {districts.length > 0 && (
-              <select
+              <SelectMenu
+                className="h-select"
                 value={selectedDistrict}
-                onChange={(e) => setSelectedDistrict(e.target.value)}
-                className="h-tonal-select"
-                aria-label={t('hotels.allAreas')}
-              >
-                <option value="">{t('hotels.allAreas')}</option>
-                {districts.map(d => (
-                  <option key={d} value={d}>{d}</option>
-                ))}
-              </select>
+                onChange={(v) => setSelectedDistrict(v)}
+                ariaLabel={t('hotels.allAreas')}
+                options={[
+                  { value: '', label: t('hotels.allAreas') },
+                  ...districts.map(d => ({ value: d, label: d })),
+                ]}
+              />
             )}
 
-            <select
+            <SelectMenu
+              className="h-select"
               value={priceRange}
-              onChange={(e) => setPriceRange(e.target.value as any)}
-              className="h-tonal-select"
-              aria-label={t('hotels.priceAll')}
-            >
-              <option value="all">{t('hotels.priceAll')}</option>
-              <option value="under2000">{t('hotels.priceUnder2000')}</option>
-              <option value="2000to4500">{t('hotels.price2000to4500')}</option>
-              <option value="luxury">{t('hotels.priceLuxury')}</option>
-            </select>
+              onChange={(v) => setPriceRange(v as typeof priceRange)}
+              ariaLabel={t('hotels.priceAll')}
+              options={[
+                { value: 'all', label: t('hotels.priceAll') },
+                { value: 'under2000', label: t('hotels.priceUnder2000') },
+                { value: '2000to4500', label: t('hotels.price2000to4500') },
+                { value: 'luxury', label: t('hotels.priceLuxury') },
+              ]}
+            />
 
-            <select
+            <SelectMenu
+              className="h-select"
+              align="end"
               value={sortBy}
-              onChange={(e) => setSortBy(e.target.value as any)}
-              className="h-tonal-select"
-              aria-label={t('hotels.sortRecommended')}
-            >
-              <option value="recommended">{t('hotels.sortRecommended')}</option>
-              <option value="price_asc">{t('hotels.sortPriceAsc')}</option>
-              <option value="price_desc">{t('hotels.sortPriceDesc')}</option>
-              <option value="rating">{t('hotels.sortRating')}</option>
-            </select>
+              onChange={(v) => setSortBy(v as typeof sortBy)}
+              ariaLabel={t('hotels.sortRecommended')}
+              options={[
+                { value: 'recommended', label: t('hotels.sortRecommended') },
+                { value: 'price_asc', label: t('hotels.sortPriceAsc') },
+                { value: 'price_desc', label: t('hotels.sortPriceDesc') },
+                { value: 'rating', label: t('hotels.sortRating') },
+              ]}
+            />
 
             {hasActiveFilters && (
               <button
