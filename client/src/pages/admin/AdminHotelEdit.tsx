@@ -40,7 +40,7 @@ interface PropertyForm {
 const emptyForm: PropertyForm = {
   name: '', type: 'Homestay', pricePerNight: 0, priceType: 'per_night', currency: 'THB',
   rating: 0, reviews: 0, imageUrl: '', images: [],
-  isVerified: true, features: [], amenities: [],
+  isVerified: false, features: [], amenities: [],
   location: '', province: 'เชียงใหม่', district: 'เชียงดาว',
   description: '', checkIn: '14:00', checkOut: '11:00',
   hostName: '', hostSince: '', phone: '', phones: '', facebook: '',
@@ -78,11 +78,11 @@ export const AdminHotelEdit: React.FC = () => {
               pricePerNight: data.price_per_night || 0,
               priceType: data.price_type || 'per_night',
               currency: data.currency || 'THB',
-              rating: data.rating || 0,
-              reviews: data.reviews || 0,
+              rating: Number(data.rating || 0),
+              reviews: Number(data.reviews || 0),
               imageUrl: data.image_url || '',
               images: data.images || [],
-              isVerified: data.is_verified ?? true,
+              isVerified: Boolean(data.is_verified),
               features: data.features || [],
               amenities: data.amenities || [],
               location: data.location || '',
@@ -513,13 +513,13 @@ export const AdminHotelEdit: React.FC = () => {
                 />
               </div>
               <div className="admin-form-group">
-                <label>Verified</label>
+                <label>Verified Status (สถานะยืนยันเจ้าของที่พัก)</label>
                 <select
                   value={form.isVerified ? 'true' : 'false'}
                   onChange={e => handleChange('isVerified', e.target.value === 'true')}
                 >
-                  <option value="true">Verified (ยืนยันแล้ว)</option>
-                  <option value="false">Not Verified</option>
+                  <option value="false">Not Verified (รอเจ้าของส่งคำขอเคลม)</option>
+                  <option value="true">Verified (ตรวจสอบและยืนยันเจ้าของแล้ว)</option>
                 </select>
               </div>
             </div>

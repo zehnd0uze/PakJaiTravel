@@ -71,7 +71,7 @@ export const AdminDashboard: React.FC = () => {
             name: p.name || 'Untitled Stay',
             type: p.type || 'Homestay',
             pricePerNight: Number(p.price_per_night || 0),
-            rating: Number(p.rating || 4.5),
+            rating: Number(p.rating || 0),
             reviews: Number(p.reviews || 0),
             views: Number(p.views || 0),
             isVerified: Boolean(p.is_verified),
@@ -118,10 +118,10 @@ export const AdminDashboard: React.FC = () => {
     try {
       const { error } = await supabase
         .from('properties')
-        .update({ status: 'published', is_verified: true })
+        .update({ status: 'published' })
         .eq('id', id);
       if (error) throw error;
-      showToast(`Published & verified "${name}"`);
+      showToast(`Published "${name}"`);
       fetchDashboardData();
     } catch (err: any) {
       alert(err.message || 'Failed to publish property');

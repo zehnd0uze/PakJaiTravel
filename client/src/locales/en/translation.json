@@ -194,7 +194,7 @@
   "hotels": {
     "title": "Discover Accommodations",
     "titleSearch": "Stays in \"{{query}}\"",
-    "subtitle": "Handpicked nature retreats, local homestays, and verified sanctuaries across Chiang Mai & Chiang Dao.",
+    "subtitle": "Handpicked nature retreats, local homestays, and mountain sanctuaries across Chiang Mai & Chiang Dao.",
     "ownPlace": "Own an accommodation?",
     "listYourPlace": "List your place ↗",
     "categories": {
@@ -215,7 +215,7 @@
     "sortPriceDesc": "Price: High to Low",
     "sortRating": "Highest Rated",
     "reset": "Reset",
-    "showing": "Showing {{count}} verified stays",
+    "showing": "Showing {{count}} stays",
     "inArea": "in {{area}}",
     "viewStay": "View stay →",
     "emptyTitle": "No stays match your current filter",
@@ -268,7 +268,9 @@
     "officialFacebook": "Official Facebook Page",
     "openFacebook": "Open official Facebook page",
     "verifiedAccountName": "Verified Transfer Account Name",
+    "listedAccountName": "Transfer Account Name",
     "verifiedPhone": "Verified Host Phone",
+    "listedPhone": "Host Contact Phone",
     "antiScamTip": "Fake homestay pages are common in Chiang Dao. Always confirm the bank account name and phone number match above before sending any deposit."
   },
   "practical": {

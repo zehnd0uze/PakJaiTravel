@@ -139,10 +139,24 @@ export const ClaimPropertyModal: React.FC<ClaimPropertyModalProps> = ({
     try {
       setSubmitting(true);
 
+      let resolvedPropertyId = selectedPropertyId;
+      const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(resolvedPropertyId);
+      if (!isUuid && preselectedPropertyName) {
+        const primaryTitle = preselectedPropertyName.split('(')[0].trim();
+        const { data: matchRows } = await supabase
+          .from('properties')
+          .select('id')
+          .ilike('name', `%${primaryTitle}%`)
+          .limit(1);
+        if (matchRows && matchRows.length > 0) {
+          resolvedPropertyId = matchRows[0].id;
+        }
+      }
+
       const { error: insertError } = await supabase
         .from('property_claims')
         .insert({
-          property_id: selectedPropertyId,
+          property_id: resolvedPropertyId,
           user_id: user.id,
           full_name: fullName.trim(),
           phone: phone.trim(),

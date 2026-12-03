@@ -267,8 +267,10 @@
     "antiScamTitle": "ตรวจสอบก่อนโอนมัดจำ (ป้องกันเพจปลอม)",
     "officialFacebook": "เพจ Facebook ของจริง",
     "openFacebook": "เปิดเพจ Facebook ทางการ",
-    "verifiedAccountName": "ชื่อบัญชีรับโอนของที่พัก",
-    "verifiedPhone": "เบอร์โทรยืนยันตัวตน",
+    "verifiedAccountName": "ชื่อบัญชีรับโอน (ยืนยันแล้ว)",
+    "listedAccountName": "ชื่อบัญชีรับโอนของที่พัก",
+    "verifiedPhone": "เบอร์โทรที่พัก (ยืนยันแล้ว)",
+    "listedPhone": "เบอร์โทรติดต่อที่พัก",
     "antiScamTip": "เชียงดาวมีเพจปลอมระบาดบ่อย ก่อนโอนมัดจำกรุณาเช็กให้แน่ใจว่าชื่อบัญชีและเบอร์โทรตรงกับข้อมูลด้านบนเท่านั้น"
   },
   "practical": {

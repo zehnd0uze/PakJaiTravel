@@ -118,10 +118,10 @@ export const AdminPropertyImportModal: React.FC<ImportModalProps> = ({
         type: obj.type || 'Homestay',
         price_per_night: parseFloat(obj.price_per_night || obj.price || '800') || 800,
         currency: obj.currency || 'THB',
-        rating: parseFloat(obj.rating || '4.8') || 4.8,
-        reviews: parseInt(obj.reviews || '50', 10) || 50,
+        rating: parseFloat(obj.rating || '0') || 0,
+        reviews: parseInt(obj.reviews || '0', 10) || 0,
         image_url: obj.image_url || obj.image || obj.imageurl || 'https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?q=80&w=800&auto=format&fit=crop',
-        is_verified: obj.is_verified === 'true' || obj.verified === 'true' || obj.is_verified === '1' || true,
+        is_verified: obj.is_verified === 'true' || obj.verified === 'true' || obj.is_verified === '1',
         features: featuresList.length > 0 ? featuresList : ['Scenic View', 'Authentic Homestay'],
         amenities: amenitiesList,
         location: obj.location || [obj.district, obj.province].filter(Boolean).join(', ') || 'Thailand',
@@ -159,11 +159,13 @@ export const AdminPropertyImportModal: React.FC<ImportModalProps> = ({
       type: item.type || 'Homestay',
       price_per_night: item.price_per_night ?? item.pricePerNight ?? item.price ?? 800,
       currency: item.currency || 'THB',
-      rating: item.rating ?? 4.8,
-      reviews: item.reviews ?? 50,
+      rating: Number(item.rating ?? 0) || 0,
+      reviews: Number(item.reviews ?? 0) || 0,
       image_url: item.image_url || item.imageUrl || (Array.isArray(item.images) && item.images[0]) || 'https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?q=80&w=800&auto=format&fit=crop',
-      is_verified: item.is_verified ?? item.isVerified ?? true,
-      features: Array.isArray(item.features) ? item.features : ['Mountain View', 'Real Owner Verified'],
+      is_verified: Boolean(item.is_verified ?? item.isVerified ?? false),
+      features: Array.isArray(item.features)
+        ? item.features.filter((f: string) => f !== 'Real Owner Verified')
+        : ['Mountain View', 'Authentic Homestay'],
       amenities: Array.isArray(item.amenities) ? item.amenities : ['Wi-Fi', 'Breakfast', 'Mountain View', 'Balcony', 'Hot Shower'],
       location: item.location || [item.district, item.province].filter(Boolean).join(', ') || 'Thailand',
       province: item.province || 'เชียงใหม่',
@@ -286,8 +288,8 @@ export const AdminPropertyImportModal: React.FC<ImportModalProps> = ({
 
   const handleDownloadCSVTemplate = () => {
     const csvContent = `name,type,price_per_night,currency,rating,reviews,province,district,location,host_name,host_since,phone,phones,facebook,bank,account_number,account_name,is_verified,features,amenities,description,image_url,status
-"บ้านระเบียงดาว (Baan Rabiang Dao)","Homestay",800,"THB",4.9,320,"เชียงใหม่","เชียงดาว","Chiang Dao, Chiang Mai","นางสาว อรัญญา แซ่ล้อ","2019","086-189-9275","086-189-9275; 061-056-6617","บ้านระเบียงดาว","ไทยพาณิชย์ (SCB)","093-2-25134-4","นางสาว อรัญญา แซ่ล้อ",true,"Doi Luang View; Breakfast Included","Wi-Fi,Breakfast,Mountain View,Balcony,Hot Shower","โฮมสเตย์ยอดนิยมวิวหน้าดอยหลวงเชียงดาว","https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?q=80&w=800&auto=format&fit=crop","published"
-"บ้านตัวอย่างโฮมสเตย์","Homestay",750,"THB",4.8,100,"น่าน","ปัว","Pua, Nan","นายสมชาย ใจดี","2021","081-234-5678","081-234-5678","บ้านตัวอย่างโฮมสเตย์","กสิกรไทย","123-4-56789-0","นายสมชาย ใจดี",true,"วิวทุ่งนา; อาหารเหนือ","Wi-Fi,Breakfast,Parking","โฮมสเตย์วิวทุ่งนาเขียวขจี","https://images.unsplash.com/photo-1506744038136-46273834b3fb?q=80&w=800&auto=format&fit=crop","published"`;
+"บ้านระเบียงดาว (Baan Rabiang Dao)","Homestay",800,"THB",0,0,"เชียงใหม่","เชียงดาว","Chiang Dao, Chiang Mai","นางสาว อรัญญา แซ่ล้อ","2019","086-189-9275","086-189-9275; 061-056-6617","บ้านระเบียงดาว","ไทยพาณิชย์ (SCB)","093-2-25134-4","นางสาว อรัญญา แซ่ล้อ",false,"Doi Luang View; Breakfast Included","Wi-Fi,Breakfast,Mountain View,Balcony,Hot Shower","โฮมสเตย์ยอดนิยมวิวหน้าดอยหลวงเชียงดาว","https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?q=80&w=800&auto=format&fit=crop","published"
+"บ้านตัวอย่างโฮมสเตย์","Homestay",750,"THB",0,0,"น่าน","ปัว","Pua, Nan","นายสมชาย ใจดี","2021","081-234-5678","081-234-5678","บ้านตัวอย่างโฮมสเตย์","กสิกรไทย","123-4-56789-0","นายสมชาย ใจดี",false,"วิวทุ่งนา; อาหารเหนือ","Wi-Fi,Breakfast,Parking","โฮมสเตย์วิวทุ่งนาเขียวขจี","https://images.unsplash.com/photo-1506744038136-46273834b3fb?q=80&w=800&auto=format&fit=crop","published"`;
 
     const blob = new Blob(['\uFEFF' + csvContent], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
@@ -305,13 +307,13 @@ export const AdminPropertyImportModal: React.FC<ImportModalProps> = ({
         type: "Homestay",
         price_per_night: 800,
         currency: "THB",
-        rating: 4.9,
-        reviews: 320,
+        rating: 0,
+        reviews: 0,
         province: "เชียงใหม่",
         district: "เชียงดาว",
         location: "Chiang Dao, Chiang Mai",
         image_url: "https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?q=80&w=800&auto=format&fit=crop",
-        is_verified: true,
+        is_verified: false,
         features: ["Doi Luang View", "Breakfast Included", "Private Balcony"],
         amenities: ["Wi-Fi", "Breakfast", "Mountain View", "Balcony", "Hot Shower"],
         description: "โฮมสเตย์ยอดนิยมวิวหน้าดอยหลวงเชียงดาว",
@@ -355,8 +357,8 @@ export const AdminPropertyImportModal: React.FC<ImportModalProps> = ({
       `"${(p.type || '').replace(/"/g, '""')}"`,
       p.price_per_night ?? p.pricePerNight ?? 0,
       `"${p.currency || 'THB'}"`,
-      p.rating || 4.5,
-      p.reviews || 0,
+      p.rating ?? 0,
+      p.reviews ?? 0,
       `"${(p.province || '').replace(/"/g, '""')}"`,
       `"${(p.district || '').replace(/"/g, '""')}"`,
       `"${(p.location || '').replace(/"/g, '""')}"`,
@@ -365,7 +367,7 @@ export const AdminPropertyImportModal: React.FC<ImportModalProps> = ({
       `"${(p.contact?.bank || '').replace(/"/g, '""')}"`,
       `"${(p.contact?.accountNumber || '').replace(/"/g, '""')}"`,
       `"${(p.contact?.accountName || '').replace(/"/g, '""')}"`,
-      p.is_verified ?? p.isVerified ?? true,
+      Boolean(p.is_verified ?? p.isVerified ?? false),
       `"${p.status || 'published'}"`,
       `"${(p.image_url || p.imageUrl || '').replace(/"/g, '""')}"`
     ]);
@@ -404,10 +406,10 @@ export const AdminPropertyImportModal: React.FC<ImportModalProps> = ({
         type: item.type || 'Homestay',
         price_per_night: item.price_per_night || 800,
         currency: item.currency || 'THB',
-        rating: item.rating || 4.8,
-        reviews: item.reviews || 0,
+        rating: Number(item.rating ?? 0) || 0,
+        reviews: Number(item.reviews ?? 0) || 0,
         image_url: item.image_url,
-        is_verified: item.is_verified ?? true,
+        is_verified: Boolean(item.is_verified ?? false),
         features: item.features || [],
         amenities: item.amenities || [],
         location: item.location || '',

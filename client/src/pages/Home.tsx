@@ -109,9 +109,11 @@ export const Home: React.FC = () => {
         const formatted = (data || []).map(p => ({
           ...p,
           pricePerNight: p.price_per_night,
+          rating: Number(p.rating || 0),
+          reviews: Number(p.reviews || 0),
           imageUrl: p.image_url,
           images: p.images && p.images.length > 0 ? p.images : (p.image_url ? [p.image_url] : []),
-          isVerified: p.is_verified,
+          isVerified: Boolean(p.is_verified),
           location: p.location || `${p.district || 'Chiang Dao'}, ${p.province || 'Chiang Mai'}`
         }));
         setProperties(formatted);

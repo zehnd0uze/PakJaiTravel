@@ -188,7 +188,16 @@ grant execute on function public.get_follow_list(uuid, text) to anon, authentica
 
 
 
--- ── 6. REAL REVIEW RATING SYNC FROM POSTS TO PROPERTIES ─────────────
+-- ── 6. REAL OWNERSHIP VERIFICATION & REVIEW RATING SYNC ─────────────
+-- Keep properties Unverified until an accommodation owner submits a claim and Admin approves it
+update public.properties prop
+set is_verified = exists (
+  select 1
+  from public.property_claims pc
+  where pc.property_id = prop.id
+    and pc.status = 'approved'
+);
+
 -- Reset any legacy placeholder ratings on stays that have 0 real reviews
 update public.properties
 set

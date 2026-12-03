@@ -298,7 +298,7 @@ const PropertyEditModal: React.FC<PropertyEditModalProps> = ({ property, onClose
       } else {
         dbData.rating = 0;
         dbData.reviews = 0;
-        dbData.is_verified = true;
+        dbData.is_verified = false;
 
         const { error: insertError } = await supabase
           .from('properties')

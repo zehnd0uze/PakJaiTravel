@@ -29,6 +29,7 @@ export const AdminHotels: React.FC = () => {
   const [isImportModalOpen, setIsImportModalOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<'all' | 'published' | 'pending' | 'draft'>('all');
+  const [syncing, setSyncing] = useState(false);
   const [alert, setAlert] = useState<{ type: string; message: string } | null>(null);
 
   const showNotice = (type: string, message: string) => {
@@ -51,11 +52,11 @@ export const AdminHotels: React.FC = () => {
           pricePerNight: p.price_per_night || 0,
           priceType: p.price_type || 'per_night',
           currency: p.currency || 'THB',
-          rating: p.rating || 4.5,
-          reviews: p.reviews || 0,
+          rating: Number(p.rating || 0),
+          reviews: Number(p.reviews || 0),
           imageUrl: p.image_url || (Array.isArray(p.images) && p.images[0]) || '/doiluangbg.jpg',
           location: p.location || [p.district, p.province].filter(Boolean).join(', ') || 'Thailand',
-          isVerified: p.is_verified ?? true,
+          isVerified: Boolean(p.is_verified),
           status: p.status || 'published',
         }));
         setProperties(formatted);
@@ -138,6 +139,78 @@ export const AdminHotels: React.FC = () => {
     }
   };
 
+  const handleSyncClaimsAndReviews = async () => {
+    setSyncing(true);
+    try {
+      const [{ data: claimsData, error: claimsErr }, { data: postsData, error: postsErr }, { data: propsData, error: propsErr }] =
+        await Promise.all([
+          supabase.from('property_claims').select('property_id, user_id').eq('status', 'approved'),
+          supabase.from('posts').select('property_id, rating').gt('rating', 0).not('property_id', 'is', null),
+          supabase.from('properties').select('id, is_verified, rating, reviews, features'),
+        ]);
+
+      if (claimsErr) throw claimsErr;
+      if (postsErr) throw postsErr;
+      if (propsErr) throw propsErr;
+
+      const approvedClaimIds = new Set((claimsData || []).map((c: any) => c.property_id));
+      const ratingAgg = new Map<string, { sum: number; count: number }>();
+
+      (postsData || []).forEach((po: any) => {
+        if (!po.property_id) return;
+        const prev = ratingAgg.get(po.property_id) || { sum: 0, count: 0 };
+        prev.sum += Number(po.rating || 0);
+        prev.count += 1;
+        ratingAgg.set(po.property_id, prev);
+      });
+
+      let updatedCount = 0;
+      await Promise.all(
+        (propsData || []).map(async (row: any) => {
+          const shouldBeVerified = approvedClaimIds.has(row.id);
+          const agg = ratingAgg.get(row.id);
+          const nextReviews = agg ? agg.count : 0;
+          const nextRating = agg ? Number((agg.sum / agg.count).toFixed(1)) : 0;
+          const rawFeatures: string[] = Array.isArray(row.features) ? row.features : [];
+          const nextFeatures = shouldBeVerified
+            ? rawFeatures
+            : rawFeatures.filter((f) => f !== 'Real Owner Verified' && f !== 'Real Owner');
+
+          const changed =
+            Boolean(row.is_verified) !== shouldBeVerified ||
+            Number(row.rating || 0) !== nextRating ||
+            Number(row.reviews || 0) !== nextReviews ||
+            nextFeatures.length !== rawFeatures.length;
+
+          if (changed) {
+            const { error } = await supabase
+              .from('properties')
+              .update({
+                is_verified: shouldBeVerified,
+                rating: nextRating,
+                reviews: nextReviews,
+                features: nextFeatures,
+              })
+              .eq('id', row.id);
+            if (error) throw error;
+            updatedCount += 1;
+          }
+        })
+      );
+
+      await fetchProperties();
+      showNotice(
+        'success',
+        `Synced ${updatedCount} stays: only approved owner claims are Verified, and ratings reflect real traveler reviews.`
+      );
+    } catch (err: any) {
+      console.error('Sync claims & reviews failed:', err);
+      showNotice('error', err.message || 'Failed to sync verification and ratings.');
+    } finally {
+      setSyncing(false);
+    }
+  };
+
   return (
     <>
       <div className="admin-topbar">
@@ -146,6 +219,14 @@ export const AdminHotels: React.FC = () => {
           <p className="admin-topbar-sub">Approve, verify, edit, or import accommodations across Chiang Mai & Chiang Dao</p>
         </div>
         <div className="admin-topbar-actions">
+          <button
+            className="admin-btn admin-btn-secondary"
+            onClick={handleSyncClaimsAndReviews}
+            disabled={syncing}
+            title="Set unclaimed stays to Unverified and recalculate ratings from real reviews only"
+          >
+            {syncing ? 'Syncing...' : 'Sync Claims & Reviews'}
+          </button>
           <button
             className="admin-btn admin-btn-secondary"
             onClick={() => navigate('/admin/database?table=properties')}
@@ -211,6 +292,7 @@ export const AdminHotels: React.FC = () => {
                   <th>Property</th>
                   <th>Type</th>
                   <th>Price</th>
+                  <th>Reviews</th>
                   <th>Host & Contact</th>
                   <th>Verified</th>
                   <th>Status</th>
@@ -242,6 +324,16 @@ export const AdminHotels: React.FC = () => {
                       <div style={{ fontSize: '0.72rem', color: '#6b7280' }}>
                         {p.priceType === 'per_person' ? '/ person' : '/ night'}
                       </div>
+                    </td>
+                    <td>
+                      {p.reviews > 0 && p.rating > 0 ? (
+                        <div>
+                          <strong style={{ color: '#b45309' }}>★ {p.rating.toFixed(1)}</strong>
+                          <div style={{ fontSize: '0.72rem', color: '#6b7280' }}>{p.reviews} reviews</div>
+                        </div>
+                      ) : (
+                        <span style={{ fontSize: '0.76rem', color: '#9ca3af' }}>No reviews</span>
+                      )}
                     </td>
                     <td>
                       <div style={{ fontSize: '0.84rem', fontWeight: 600 }}>{p.host_info?.name || 'Host'}</div>
@@ -299,7 +391,7 @@ export const AdminHotels: React.FC = () => {
                 ))}
                 {filteredProperties.length === 0 && (
                   <tr>
-                    <td colSpan={7} style={{ textAlign: 'center', padding: '40px', color: '#6b7280' }}>
+                    <td colSpan={8} style={{ textAlign: 'center', padding: '40px', color: '#6b7280' }}>
                       No matching properties found.
                     </td>
                   </tr>

@@ -78,14 +78,14 @@ export const HotelDetail: React.FC = () => {
           currency: atlasMatch.currency || 'THB',
           imageUrl: atlasMatch.imageUrl || '/doiluangbg.jpg',
           images: atlasMatch.images?.length ? atlasMatch.images : [atlasMatch.imageUrl || '/doiluangbg.jpg'],
-          isVerified: atlasMatch.isVerified ?? true,
+          isVerified: Boolean(atlasMatch.isVerified),
           features: atlasMatch.features || [],
           amenities: atlasMatch.amenities || [],
           location: atlasMatch.location || 'Chiang Dao, Chiang Mai',
           description: atlasMatch.description || '',
           checkIn: '14:00',
           checkOut: '11:00',
-          host: atlasMatch.host || { name: 'Verified Chiang Dao Host', since: '2020' },
+          host: atlasMatch.host || { name: 'Local Chiang Dao Host', since: '2020' },
           contact: {
             phone: atlasMatch.contact?.phone || '',
             email: atlasMatch.contact?.email || '',
@@ -116,9 +116,11 @@ export const HotelDetail: React.FC = () => {
         ...data,
         pricePerNight: Number(data.price_per_night || data.price || 0),
         priceType: data.price_type || 'per_night',
+        rating: Number(data.rating || 0),
+        reviews: Number(data.reviews || 0),
         imageUrl: data.image_url || data.images?.[0] || '',
         images: data.images?.length ? data.images : (data.image_url ? [data.image_url] : []),
-        isVerified: data.is_verified ?? true,
+        isVerified: Boolean(data.is_verified),
         checkIn: data.check_in || '14:00',
         checkOut: data.check_out || '11:00',
         features: data.features || [],
@@ -169,14 +171,22 @@ export const HotelDetail: React.FC = () => {
           }));
           setTravelerReviews(mappedReviews);
 
-          // Compute real average rating & review count from actual rated journal posts
+          // Compute real average rating & review count strictly from actual rated journal posts
           const rated = mappedReviews.filter((r) => typeof r.rating === 'number' && r.rating > 0);
           if (rated.length > 0) {
             const avg = Number(
               (rated.reduce((sum, r) => sum + (r.rating || 0), 0) / rated.length).toFixed(1)
             );
             setHotel((prev) =>
-              prev ? { ...prev, rating: avg, reviews: Math.max(prev.reviews || 0, rated.length) } : prev
+              prev && (prev.rating !== avg || prev.reviews !== rated.length)
+                ? { ...prev, rating: avg, reviews: rated.length }
+                : prev
+            );
+          } else {
+            setHotel((prev) =>
+              prev && (prev.rating !== 0 || prev.reviews !== 0)
+                ? { ...prev, rating: 0, reviews: 0 }
+                : prev
             );
           }
         }
@@ -273,7 +283,7 @@ export const HotelDetail: React.FC = () => {
                 <h1 className="detail-title">{hotel.name}</h1>
                 <p className="detail-location">{hotel.location}</p>
               </div>
-              {hotel.reviews > 0 ? (
+              {hotel.reviews > 0 && hotel.rating > 0 ? (
                 <div className="detail-rating-block">
                   <span className="detail-rating-score">{hotel.rating}</span>
                   <div className="detail-rating-meta">
@@ -445,13 +455,13 @@ export const HotelDetail: React.FC = () => {
                   <div className="anti-scam-rows">
                     {hotel.contact.bankAccountName && (
                       <div className="anti-scam-row">
-                        <span>{t('hotelDetail.verifiedAccountName')}</span>
+                        <span>{hotel.isVerified ? t('hotelDetail.verifiedAccountName') : t('hotelDetail.listedAccountName')}</span>
                         <strong>{hotel.contact.bankAccountName}</strong>
                       </div>
                     )}
                     {hotel.contact.phone && (
                       <div className="anti-scam-row">
-                        <span>{t('hotelDetail.verifiedPhone')}</span>
+                        <span>{hotel.isVerified ? t('hotelDetail.verifiedPhone') : t('hotelDetail.listedPhone')}</span>
                         <strong>{hotel.contact.phone}</strong>
                       </div>
                     )}
@@ -608,49 +618,51 @@ export const HotelDetail: React.FC = () => {
               {t('hotelDetail.sendEmail')}
             </Button>
 
-            {/* Claim Property Banner for Owners */}
-            <div style={{
-              marginTop: '20px',
-              padding: '14px',
-              background: '#f8fafc',
-              border: '1px dashed #cbd5e1',
-              borderRadius: '12px',
-              textAlign: 'center'
-            }}>
-              <span style={{ fontSize: '0.82rem', color: '#64748b', display: 'block', marginBottom: '8px' }}>
-                {t('hotelDetail.ownerQuestion')}
-              </span>
-              <button
-                type="button"
-                onClick={() => setShowClaimModal(true)}
-                style={{
-                  width: '100%',
-                  background: '#ffffff',
-                  border: '1.5px solid #2e7d32',
-                  color: '#2e7d32',
-                  borderRadius: '8px',
-                  padding: '8px 12px',
-                  fontSize: '0.85rem',
-                  fontWeight: 600,
-                  cursor: 'pointer',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  gap: '6px',
-                  transition: 'all 0.2s'
-                }}
-                onMouseEnter={e => {
-                  e.currentTarget.style.background = '#2e7d32';
-                  e.currentTarget.style.color = '#ffffff';
-                }}
-                onMouseLeave={e => {
-                  e.currentTarget.style.background = '#ffffff';
-                  e.currentTarget.style.color = '#2e7d32';
-                }}
-              >
-                {t('hotelDetail.claimListing')}
-              </button>
-            </div>
+            {/* Claim Property Banner for Owners (shown until an owner's claim is approved) */}
+            {!hotel.isVerified && (
+              <div style={{
+                marginTop: '20px',
+                padding: '14px',
+                background: '#f8fafc',
+                border: '1px dashed #cbd5e1',
+                borderRadius: '12px',
+                textAlign: 'center'
+              }}>
+                <span style={{ fontSize: '0.82rem', color: '#64748b', display: 'block', marginBottom: '8px' }}>
+                  {t('hotelDetail.ownerQuestion')}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setShowClaimModal(true)}
+                  style={{
+                    width: '100%',
+                    background: '#ffffff',
+                    border: '1.5px solid #2e7d32',
+                    color: '#2e7d32',
+                    borderRadius: '8px',
+                    padding: '8px 12px',
+                    fontSize: '0.85rem',
+                    fontWeight: 600,
+                    cursor: 'pointer',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: '6px',
+                    transition: 'all 0.2s'
+                  }}
+                  onMouseEnter={e => {
+                    e.currentTarget.style.background = '#2e7d32';
+                    e.currentTarget.style.color = '#ffffff';
+                  }}
+                  onMouseLeave={e => {
+                    e.currentTarget.style.background = '#ffffff';
+                    e.currentTarget.style.color = '#2e7d32';
+                  }}
+                >
+                  {t('hotelDetail.claimListing')}
+                </button>
+              </div>
+            )}
           </div>
         </aside>
       </div>
