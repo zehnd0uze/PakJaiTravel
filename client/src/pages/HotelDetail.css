@@ -4,7 +4,7 @@
 
 .hotel-detail-page {
   padding-top: 80px;
-  background: #ffffff;
+  background: var(--bg-color, #FAFCFA);
   min-height: 100vh;
 }
 
@@ -886,7 +886,19 @@
   .detail-swipe {
     display: block;
     position: relative;
-    background: #14241B;
+    background: var(--bg-color, #FAFCFA);
+  }
+
+  /* Photo dissolves into the page so the details continue without an edge */
+  .detail-swipe::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 168px;
+    background: var(--photo-fade);
+    pointer-events: none;
   }
 
   .detail-swipe-track {
@@ -914,7 +926,8 @@
     position: absolute;
     left: 0;
     right: 0;
-    bottom: 40px;
+    bottom: 104px;
+    z-index: 1;
     display: flex;
     justify-content: center;
     gap: 6px;
@@ -937,7 +950,8 @@
   .detail-swipe-count {
     position: absolute;
     right: 16px;
-    bottom: 36px;
+    bottom: 100px;
+    z-index: 1;
     padding: 2px 8px;
     border-radius: 6px;
     background: rgba(14, 26, 20, 0.6);
@@ -946,26 +960,13 @@
     font-variant-numeric: tabular-nums;
   }
 
-  /* Details slide up over the photo as a sheet */
+  /* Details pick up where the faded photo ends, no sheet edge */
   .detail-content {
     position: relative;
     z-index: 1;
-    margin-top: -24px;
-    padding-top: 28px;
-    background: #ffffff;
-    border-radius: 24px 24px 0 0;
-  }
-
-  .detail-content::before {
-    content: '';
-    position: absolute;
-    top: 10px;
-    left: 50%;
-    width: 36px;
-    height: 4px;
-    margin-left: -18px;
-    border-radius: 2px;
-    background: rgba(26, 28, 26, 0.12);
+    margin-top: -40px;
+    padding-top: 0;
+    background: transparent;
   }
 
   .detail-header {
@@ -1042,5 +1043,78 @@
 
   .detail-sidebar {
     scroll-margin-top: 72px;
+  }
+}
+
+/* ══════════════════════════════════════════════════════════
+   DESKTOP — full-bleed photo from the top that fades into the
+   page; thumbnails sit on the fade, breadcrumb follows
+══════════════════════════════════════════════════════════ */
+@media (min-width: 769px) {
+  .hotel-detail-page {
+    padding-top: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .detail-gallery {
+    order: -1;
+    max-width: none;
+    padding: 0;
+    margin-bottom: 0;
+  }
+
+  .gallery-main {
+    border-radius: 0;
+    aspect-ratio: auto;
+    height: clamp(440px, 70vh, 720px);
+  }
+
+  .gallery-main::before,
+  .gallery-main::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    pointer-events: none;
+  }
+
+  /* soft top shade so the transparent top bar stays legible */
+  .gallery-main::before {
+    top: 0;
+    height: 160px;
+    background: linear-gradient(180deg, rgba(12, 22, 16, 0.4), rgba(12, 22, 16, 0));
+    z-index: 1;
+  }
+
+  .gallery-main::after {
+    bottom: 0;
+    height: 168px;
+    background: var(--photo-fade);
+    z-index: 1;
+  }
+
+  .gallery-photo-count {
+    top: 96px;
+    right: clamp(14px, 3.6vw, 24px);
+    bottom: auto;
+    z-index: 2;
+  }
+
+  /* Thumbnails ride on the faded bottom of the photo */
+  .gallery-thumbs {
+    position: relative;
+    z-index: 2;
+    max-width: 1200px;
+    margin: -96px auto 0;
+    padding: 0 clamp(14px, 3.6vw, 24px) 4px;
+  }
+
+  .gallery-thumb {
+    box-shadow: 0 6px 16px -8px rgba(15, 24, 19, 0.35);
+  }
+
+  .detail-breadcrumb {
+    padding: 16px clamp(14px, 3.6vw, 24px) 20px;
   }
 }

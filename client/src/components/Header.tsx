@@ -246,7 +246,7 @@ export const Header: React.FC = () => {
   );
 
   return (
-    <header className={`header ${scrolled || !isHomePage ? 'header-scrolled glass-panel' : ''}${isStayDetail && !scrolled ? ' header-over-photo' : ''}`}>
+    <header className={`header ${scrolled || !(isHomePage || isStayDetail) ? 'header-scrolled glass-panel' : ''}${isStayDetail && !scrolled ? ' header-over-photo' : ''}`}>
 
       {/* ── Mobile-only app bar (Trip.com-style) ── */}
       <div className={`mobile-top-bar ${stickySearch ? 'compact' : ''}`}>
