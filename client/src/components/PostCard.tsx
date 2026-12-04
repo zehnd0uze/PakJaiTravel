@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import type { TFunction } from 'i18next';
 import { useAuth } from '../context/AuthContext';
 import { useFollows } from '../hooks/useFollows';
 import CreatePostModal from './CreatePostModal';
@@ -32,23 +33,24 @@ const StarIcon: React.FC<{ filled: boolean }> = ({ filled }) => (
   </svg>
 );
 
-const formatTimeAgo = (dateString: string) => {
+const formatTimeAgo = (dateString: string, t: TFunction, lang: string) => {
   const d = new Date(dateString);
   const diffInSeconds = Math.floor((Date.now() - d.getTime()) / 1000);
-  if (diffInSeconds < 60) return 'now';
+  if (diffInSeconds < 60) return t('timeAgo.now');
   const diffInMinutes = Math.floor(diffInSeconds / 60);
-  if (diffInMinutes < 60) return `${diffInMinutes}m`;
+  if (diffInMinutes < 60) return t('timeAgo.minutesShort', { n: diffInMinutes });
   const diffInHours = Math.floor(diffInMinutes / 60);
-  if (diffInHours < 24) return `${diffInHours}h`;
+  if (diffInHours < 24) return t('timeAgo.hoursShort', { n: diffInHours });
   const diffInDays = Math.floor(diffInHours / 24);
-  if (diffInDays < 7) return `${diffInDays}d`;
-  return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+  if (diffInDays < 7) return t('timeAgo.daysShort', { n: diffInDays });
+  return d.toLocaleDateString(lang.startsWith('th') ? 'th-TH' : 'en-US', { month: 'short', day: 'numeric' });
 };
 
 const PostCard: React.FC<PostCardProps> = ({ post, onUpdate, onDelete, onTagClick, onOpen }) => {
   const { user, openAuthModal } = useAuth();
   const { isFollowing, toggleFollow, busyId } = useFollows();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const lang = i18n.language || 'th';
   const [commentText, setCommentText] = useState('');
   const [replyingTo, setReplyingTo] = useState<{ id: string; authorName: string } | null>(null);
   const [openThreads, setOpenThreads] = useState<Set<string>>(() => new Set());
@@ -342,7 +344,7 @@ const PostCard: React.FC<PostCardProps> = ({ post, onUpdate, onDelete, onTagClic
             )}
           </div>
           <div className="pc-post-line">
-            <time className="pc-time" dateTime={post.createdAt}>{formatTimeAgo(post.createdAt)}</time>
+            <time className="pc-time" dateTime={post.createdAt}>{formatTimeAgo(post.createdAt, t, lang)}</time>
             {post.locationTag && (
               <>
                 <span className="pc-dot" aria-hidden="true">·</span>
@@ -511,7 +513,7 @@ const PostCard: React.FC<PostCardProps> = ({ post, onUpdate, onDelete, onTagClic
                           <p>{c.text}</p>
                         </div>
                         <div className="pc-comment-meta">
-                          <span>{formatTimeAgo(c.createdAt)}</span>
+                          <span>{formatTimeAgo(c.createdAt, t, lang)}</span>
                           <button
                             type="button"
                             className={`pc-comment-action${cLiked ? ' is-liked' : ''}`}
@@ -567,7 +569,7 @@ const PostCard: React.FC<PostCardProps> = ({ post, onUpdate, onDelete, onTagClic
                                   <p>{r.text}</p>
                                 </div>
                                 <div className="pc-comment-meta">
-                                  <span>{formatTimeAgo(r.createdAt)}</span>
+                                  <span>{formatTimeAgo(r.createdAt, t, lang)}</span>
                                   <button
                                     type="button"
                                     className={`pc-comment-action${rLiked ? ' is-liked' : ''}`}

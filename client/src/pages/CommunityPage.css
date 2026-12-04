@@ -68,8 +68,10 @@
 }
 
 .journal-title em {
-  font-family: 'Instrument Serif', Georgia, serif;
+  /* Thai letters fall back to IBM Plex Sans Thai, upright: no fake slant */
+  font-family: 'Instrument Serif', 'IBM Plex Sans Thai', Georgia, serif;
   font-style: italic;
+  font-synthesis: none;
   font-weight: 400;
   color: #F4E9D8;
 }

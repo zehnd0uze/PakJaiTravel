@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import { useFollows } from '../hooks/useFollows';
 import { supabase } from '../utils/supabase';
 import { useTranslation } from 'react-i18next';
+import type { TFunction } from 'i18next';
 import { type Post } from '../types';
 import { getPostPhotos } from '../utils/postPhotos';
 import './JournalModal.css';
@@ -34,26 +35,28 @@ type RawComment = {
   created_at?: string;
 };
 
-const formatTimeAgo = (dateString?: string) => {
-  if (!dateString) return 'Just now';
+const dateLocale = (lang: string) => (lang.startsWith('th') ? 'th-TH' : 'en-US');
+
+const formatTimeAgo = (dateString: string | undefined, t: TFunction, lang: string) => {
+  if (!dateString) return t('timeAgo.justNow');
   const d = new Date(dateString);
-  if (Number.isNaN(d.getTime())) return 'Just now';
+  if (Number.isNaN(d.getTime())) return t('timeAgo.justNow');
   const diffInSeconds = Math.floor((Date.now() - d.getTime()) / 1000);
-  if (diffInSeconds < 60) return 'Just now';
+  if (diffInSeconds < 60) return t('timeAgo.justNow');
   const diffInMinutes = Math.floor(diffInSeconds / 60);
-  if (diffInMinutes < 60) return `${diffInMinutes}m ago`;
+  if (diffInMinutes < 60) return t('timeAgo.minutes', { n: diffInMinutes });
   const diffInHours = Math.floor(diffInMinutes / 60);
-  if (diffInHours < 24) return `${diffInHours}h ago`;
+  if (diffInHours < 24) return t('timeAgo.hours', { n: diffInHours });
   const diffInDays = Math.floor(diffInHours / 24);
-  if (diffInDays < 7) return `${diffInDays}d ago`;
-  return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  if (diffInDays < 7) return t('timeAgo.days', { n: diffInDays });
+  return d.toLocaleDateString(dateLocale(lang), { month: 'short', day: 'numeric' });
 };
 
-const formatFullDate = (dateString?: string) => {
+const formatFullDate = (dateString: string | undefined, lang: string) => {
   if (!dateString) return '';
   const d = new Date(dateString);
   if (Number.isNaN(d.getTime())) return '';
-  return d.toLocaleDateString('en-US', {
+  return d.toLocaleDateString(dateLocale(lang), {
     month: 'short',
     day: 'numeric',
     year: 'numeric',
@@ -73,7 +76,8 @@ const JournalModal: React.FC<JournalModalProps> = ({
 }) => {
   const { user, openAuthModal } = useAuth();
   const { isFollowing, toggleFollow, busyId } = useFollows();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const lang = i18n.language || 'th';
   const post = posts[index];
   const [commentText, setCommentText] = useState('');
   const [replyingTo, setReplyingTo] = useState<{ id: string; authorName: string } | null>(null);
@@ -297,7 +301,7 @@ const JournalModal: React.FC<JournalModalProps> = ({
       {index > 0 && (
         <button
           className="journal-modal-nav journal-modal-nav-prev"
-          aria-label="Previous story"
+          aria-label={t('journal.prevStory')}
           onClick={e => {
             e.stopPropagation();
             onNavigate(index - 1);
@@ -311,7 +315,7 @@ const JournalModal: React.FC<JournalModalProps> = ({
       {index < posts.length - 1 && (
         <button
           className="journal-modal-nav journal-modal-nav-next"
-          aria-label="Next story"
+          aria-label={t('journal.nextStory')}
           onClick={e => {
             e.stopPropagation();
             onNavigate(index + 1);
@@ -364,7 +368,7 @@ const JournalModal: React.FC<JournalModalProps> = ({
                   )}
 
                   {/* Thumbnail filmstrip for multi-photo posts */}
-                  <div className="jm-thumbs" role="tablist" aria-label="Story photos">
+                  <div className="jm-thumbs" role="tablist" aria-label={t('journal.storyPhotos')}>
                     {photos.map((src, i) => (
                       <button
                         key={i}
@@ -412,8 +416,8 @@ const JournalModal: React.FC<JournalModalProps> = ({
                       {post.locationTag}
                     </span>
                   )}
-                  {formatFullDate(post.createdAt) && (
-                    <span className="jm-post-date">{formatFullDate(post.createdAt)}</span>
+                  {formatFullDate(post.createdAt, lang) && (
+                    <span className="jm-post-date">{formatFullDate(post.createdAt, lang)}</span>
                   )}
                 </div>
               </div>
@@ -492,7 +496,7 @@ const JournalModal: React.FC<JournalModalProps> = ({
                               <Link to={user?.id === c.userId ? '/profile' : `/profile/${c.userId}`} onClick={onClose} className="jm-comment-author">
                                 {c.authorName}
                               </Link>
-                              <span className="jm-time">{formatTimeAgo(c.createdAt)}</span>
+                              <span className="jm-time">{formatTimeAgo(c.createdAt, t, lang)}</span>
                             </div>
                             <p className="jm-comment-text">{c.text}</p>
                             <div className="jm-comment-actions">
@@ -561,7 +565,7 @@ const JournalModal: React.FC<JournalModalProps> = ({
                                       <Link to={user?.id === r.userId ? '/profile' : `/profile/${r.userId}`} onClick={onClose} className="jm-comment-author">
                                         {r.authorName}
                                       </Link>
-                                      <span className="jm-time">{formatTimeAgo(r.createdAt)}</span>
+                                      <span className="jm-time">{formatTimeAgo(r.createdAt, t, lang)}</span>
                                     </div>
                                     <p className="jm-comment-text">{r.text}</p>
                                     <div className="jm-comment-actions">

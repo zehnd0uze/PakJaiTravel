@@ -225,10 +225,10 @@ const CommunityPage: React.FC = () => {
         <header className="journal-masthead">
           <div className="journal-masthead-copy">
             <h1 className="journal-title">
-              Travel <em>Journal</em>
+              {t('journal.titleLead')} <em>{t('journal.titleEm')}</em>
             </h1>
             <p className="journal-subtitle">
-              Field notes, mountain mornings, and honest stay impressions shared by our community across Northern Thailand.
+              {t('journal.subtitle')}
             </p>
           </div>
 
@@ -409,7 +409,7 @@ const CommunityPage: React.FC = () => {
               </svg>
               <input
                 type="text"
-                placeholder="Search stories, authors, or places..."
+                placeholder={t('journal.searchPlaceholder')}
                 value={searchQuery}
                 onChange={e => setSearchQuery(e.target.value)}
               />
@@ -418,31 +418,31 @@ const CommunityPage: React.FC = () => {
                   type="button"
                   className="journal-search-clear"
                   onClick={() => setSearchQuery('')}
-                  aria-label="Clear search"
+                  aria-label={t('journal.clearSearch')}
                 >
                   ×
                 </button>
               )}
             </div>
 
-            <div className="journal-view-toggle" role="group" aria-label="View layout">
+            <div className="journal-view-toggle" role="group" aria-label={t('journal.viewLabel')}>
               <button
                 type="button"
                 className={`journal-view-btn ${viewMode === 'feed' ? 'active' : ''}`}
                 onClick={() => setViewMode('feed')}
-                title="Editorial Feed"
+                title={t('journal.viewFeedTitle')}
               >
                 <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
                   <rect x="3" y="4" width="18" height="6" rx="1.5" />
                   <rect x="3" y="14" width="18" height="6" rx="1.5" />
                 </svg>
-                <span>Stories</span>
+                <span>{t('journal.viewFeed')}</span>
               </button>
               <button
                 type="button"
                 className={`journal-view-btn ${viewMode === 'grid' ? 'active' : ''}`}
                 onClick={() => setViewMode('grid')}
-                title="Visual Gallery Grid"
+                title={t('journal.viewGridTitle')}
               >
                 <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
                   <rect x="3" y="3" width="7" height="7" rx="1.5" />
@@ -450,7 +450,7 @@ const CommunityPage: React.FC = () => {
                   <rect x="3" y="14" width="7" height="7" rx="1.5" />
                   <rect x="14" y="14" width="7" height="7" rx="1.5" />
                 </svg>
-                <span>Gallery</span>
+                <span>{t('journal.viewGrid')}</span>
               </button>
             </div>
           </div>

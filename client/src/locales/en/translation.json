@@ -656,7 +656,20 @@
     "spotlightSub": "The most-liked photos travelers have shared",
     "spotlightCount_one": "{{count}} story shared",
     "spotlightCount_other": "{{count}} stories shared",
-    "spotlightTag": "Featured Frame"
+    "spotlightTag": "Featured Frame",
+    "titleLead": "Travel",
+    "titleEm": "Journal",
+    "subtitle": "Field notes, mountain mornings, and honest stay impressions shared by our community across Northern Thailand.",
+    "searchPlaceholder": "Search stories, authors or places",
+    "clearSearch": "Clear search",
+    "viewLabel": "View layout",
+    "viewFeed": "Stories",
+    "viewFeedTitle": "Story feed",
+    "viewGrid": "Gallery",
+    "viewGridTitle": "Photo grid",
+    "prevStory": "Previous story",
+    "nextStory": "Next story",
+    "storyPhotos": "Story photos"
   },
   "post": {
     "likes_one": "{{count}} like",
@@ -923,5 +936,15 @@
     "processFailed": "This photo could not be processed. Please try another photo.",
     "badLink": "Please paste a full https:// link to a photo.",
     "rejected": "That link or file isn't a photo we can use."
+  },
+  "timeAgo": {
+    "now": "now",
+    "justNow": "Just now",
+    "minutesShort": "{{n}}m",
+    "hoursShort": "{{n}}h",
+    "daysShort": "{{n}}d",
+    "minutes": "{{n}}m ago",
+    "hours": "{{n}}h ago",
+    "days": "{{n}}d ago"
   }
 }
