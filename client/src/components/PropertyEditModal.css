@@ -536,3 +536,21 @@
     justify-content: space-between;
   }
 }
+
+/* small help line under a field (LINE ID) */
+.pem-field-help {
+  margin: 6px 0 0;
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: #6B746D;
+}
+
+.pem-field-help a {
+  color: var(--primary-color, #2c4c3b);
+  font-weight: 500;
+  text-underline-offset: 2px;
+}
+
+.pem-field-help.is-error {
+  color: #9A3522;
+}

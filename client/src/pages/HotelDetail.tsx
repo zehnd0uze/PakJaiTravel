@@ -9,7 +9,15 @@ import { ClaimPropertyModal } from '../components/ClaimPropertyModal';
 import { CHIANG_DAO_ATLAS_STAYS } from '../utils/chiangDaoStays';
 import { useSavedStays } from '../hooks/useSavedStays';
 import { getStayPracticalInfo } from '../utils/stayPracticalInfo';
+import { parseLineContact } from '../utils/line';
 import './HotelDetail.css';
+
+/** LINE-style chat bubble, drawn in currentColor */
+const LineIcon: React.FC<{ size?: number }> = ({ size = 18 }) => (
+  <svg viewBox="0 0 24 24" width={size} height={size} fill="currentColor" aria-hidden="true">
+    <path d="M12 3C6.5 3 2 6.6 2 11c0 3.9 3.5 7.2 8.3 7.9.3.1.8.2.9.5.1.3.1.7 0 1l-.1.9c0 .3-.2 1 .9.5 1.1-.5 5.9-3.5 8-5.9C21.4 14.3 22 12.7 22 11c0-4.4-4.5-8-10-8zm-3.6 10.4H6.5a.5.5 0 0 1-.5-.5V9.1a.5.5 0 0 1 1 0v3.3h1.4a.5.5 0 0 1 0 1zm2-.5a.5.5 0 0 1-1 0V9.1a.5.5 0 0 1 1 0v3.8zm4.6 0a.5.5 0 0 1-.9.3l-1.9-2.6v2.3a.5.5 0 0 1-1 0V9.1a.5.5 0 0 1 .9-.3l1.9 2.6V9.1a.5.5 0 0 1 1 0v3.8zm3.1-2.4a.5.5 0 0 1 0 1h-1.4v.9h1.4a.5.5 0 0 1 0 1h-1.9a.5.5 0 0 1-.5-.5V9.1c0-.3.2-.5.5-.5h1.9a.5.5 0 0 1 0 1h-1.4v.9h1.4z" />
+  </svg>
+);
 
 interface TravelerReview {
   id: string;
@@ -222,6 +230,10 @@ export const HotelDetail: React.FC = () => {
       </div>
     );
   }
+
+  const lineContact = parseLineContact(hotel.contact?.line);
+  // signed-in but unverified accounts must confirm their email before contacting hosts
+  const contactLocked = !!(user && !user.isVerified);
 
   const amenityIcons: Record<string, string> = {
     'Wi-Fi': '✓', 'Wifi': '✓', 'Breakfast': '✓', 'Local Breakfast': '✓', 'Mountain View': '✓',
@@ -474,10 +486,14 @@ export const HotelDetail: React.FC = () => {
                 )}
                 {hotel.contact.line && (
                   <div className="contact-item">
-                    <span className="contact-icon" style={{ color: '#06C755', fontWeight: 700 }}>LINE</span>
+                    <span className="contact-icon contact-icon-line"><LineIcon size={16} /></span>
                     <div>
                       <strong>{t('hotelDetail.lineId')}</strong>
-                      <span>{hotel.contact.line}</span>
+                      {lineContact ? (
+                        <a href={lineContact.url} target="_blank" rel="noopener noreferrer">{lineContact.label}</a>
+                      ) : (
+                        <span>{hotel.contact.line}</span>
+                      )}
                     </div>
                   </div>
                 )}
@@ -615,30 +631,29 @@ export const HotelDetail: React.FC = () => {
               </div>
             )}
 
+            {/* LINE is how most Thai homestays take bookings, so it leads when the host gave one */}
+            {lineContact && (
+              <a
+                className={`sidebar-line-btn${contactLocked ? ' is-disabled' : ''}`}
+                href={contactLocked ? undefined : lineContact.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-disabled={contactLocked || undefined}
+              >
+                <LineIcon />
+                <span>{t('hotelDetail.chatLine')}</span>
+              </a>
+            )}
+            {lineContact && <p className="sidebar-line-hint">{t('hotelDetail.lineHint')}</p>}
             <Button
-              variant="primary"
-              size="lg"
-              className="sidebar-book-btn"
-              disabled={!!(user && !user.isVerified)}
+              variant={lineContact ? 'outline' : 'primary'}
+              size={lineContact ? 'md' : 'lg'}
+              className={lineContact ? 'sidebar-msg-btn' : 'sidebar-book-btn'}
+              disabled={contactLocked}
               onClick={() => hotel.contact?.phone ? window.open(`tel:${hotel.contact.phone}`) : null}
             >
               {t('hotelDetail.callHost')} {hotel.contact?.phone ? `(${hotel.contact.phone})` : ''}
             </Button>
-            {hotel.contact?.line && (
-              <Button
-                variant="outline"
-                size="md"
-                className="sidebar-line-btn"
-                style={{ borderColor: '#06C755', color: '#06C755', fontWeight: 600, marginTop: '8px' }}
-                disabled={!!(user && !user.isVerified)}
-                onClick={() => {
-                  const cleanLine = (hotel.contact?.line || '').replace('@', '');
-                  window.open(`https://line.me/R/ti/p/~${cleanLine}`, '_blank');
-                }}
-              >
-                {t('hotelDetail.chatLine')} ({hotel.contact.line})
-              </Button>
-            )}
             {hotel.contact?.facebookPage && /^https?:\/\//i.test(hotel.contact.facebookPage) && (
               <Button
                 variant="outline"
@@ -716,13 +731,20 @@ export const HotelDetail: React.FC = () => {
           <strong>฿{hotel.pricePerNight.toLocaleString()}</strong>
           <span className="dmc-unit">{hotel.priceType === 'per_person' ? t('common.perPerson') : t('common.perNight')}</span>
         </div>
-        <button
-          type="button"
-          className="dmc-btn"
-          onClick={() => document.getElementById('stay-contact')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
-        >
-          {t('hotelDetail.contactStay')}
-        </button>
+        {lineContact && !contactLocked ? (
+          <a className="dmc-btn dmc-btn-line" href={lineContact.url} target="_blank" rel="noopener noreferrer">
+            <LineIcon size={16} />
+            {t('hotelDetail.chatLine')}
+          </a>
+        ) : (
+          <button
+            type="button"
+            className="dmc-btn"
+            onClick={() => document.getElementById('stay-contact')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+          >
+            {t('hotelDetail.contactStay')}
+          </button>
+        )}
       </div>
 
       {/* Claim Property Modal */}

@@ -7,6 +7,7 @@ import { supabase } from '../utils/supabase';
 import { uploadToCloudinary } from '../utils/cloudinary';
 import { compressImage } from '../utils/imageCompression';
 import { TermsModal } from './TermsModal';
+import { parseLineContact } from '../utils/line';
 import './PropertyEditModal.css';
 
 interface PropertyEditModalProps {
@@ -124,6 +125,8 @@ const PropertyEditModal: React.FC<PropertyEditModalProps> = ({ property, onClose
   const [phone, setPhone] = useState(property?.contact?.phone || '');
   const [email, setEmail] = useState(property?.contact?.email || user?.email || '');
   const [line, setLine] = useState(property?.contact?.line || '');
+  const linePreview = parseLineContact(line);
+  const lineInvalid = line.trim() !== '' && !linePreview;
   const [facebookPage, setFacebookPage] = useState(property?.contact?.facebookPage || '');
   const [bankAccountName, setBankAccountName] = useState(property?.contact?.bankAccountName || '');
   const [termsAccepted, setTermsAccepted] = useState(isEditing);
@@ -238,6 +241,12 @@ const PropertyEditModal: React.FC<PropertyEditModalProps> = ({ property, onClose
     if (isNaN(numericPrice) || numericPrice <= 0) {
       setError(t('propertyEditModal.errorPrice'));
       setActiveTab('details');
+      return;
+    }
+
+    if (line.trim() && !parseLineContact(line)) {
+      setError(t('propertyEditModal.lineInvalid'));
+      setActiveTab('contact');
       return;
     }
 
@@ -668,10 +677,24 @@ const PropertyEditModal: React.FC<PropertyEditModalProps> = ({ property, onClose
                   <input 
                     id="contact-line"
                     type="text" 
-                    placeholder="@homestay or line_id" 
+                    placeholder="@baanrabiangdao"
+                    autoCapitalize="off"
+                    autoCorrect="off"
+                    spellCheck={false}
+                    aria-describedby="contact-line-help"
+                    aria-invalid={lineInvalid || undefined}
                     value={line}
                     onChange={e => setLine(e.target.value)}
                   />
+                  <p id="contact-line-help" className={`pem-field-help${lineInvalid ? ' is-error' : ''}`}>
+                    {lineInvalid ? t('propertyEditModal.lineInvalid') : t('propertyEditModal.lineHelp')}
+                    {linePreview && (
+                      <>
+                        {' '}
+                        <a href={linePreview.url} target="_blank" rel="noopener noreferrer">{t('propertyEditModal.lineTest')} ↗</a>
+                      </>
+                    )}
+                  </p>
                 </div>
 
                 <div className="form-group full-width">
