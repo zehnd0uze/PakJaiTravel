@@ -10,6 +10,7 @@ import { CHIANG_DAO_ATLAS_STAYS } from '../utils/chiangDaoStays';
 import { useSavedStays } from '../hooks/useSavedStays';
 import { getStayPracticalInfo } from '../utils/stayPracticalInfo';
 import { parseLineContact } from '../utils/line';
+import { NearbyPlaces } from '../components/NearbyPlaces';
 import './HotelDetail.css';
 
 /** LINE-style chat bubble, drawn in currentColor */
@@ -44,6 +45,8 @@ interface Hotel {
   features: string[];
   amenities: string[];
   location: string;
+  lat?: number | null;
+  lng?: number | null;
   description: string;
   checkIn: string;
   checkOut: string;
@@ -92,6 +95,8 @@ export const HotelDetail: React.FC = () => {
           amenities: atlasMatch.amenities || [],
           location: atlasMatch.location || 'Chiang Dao, Chiang Mai',
           description: atlasMatch.description || '',
+          lat: atlasMatch.lat,
+          lng: atlasMatch.lng,
           checkIn: '14:00',
           checkOut: '11:00',
           host: atlasMatch.host || { name: 'Local Chiang Dao Host', since: '2020' },
@@ -232,6 +237,9 @@ export const HotelDetail: React.FC = () => {
   }
 
   const lineContact = parseLineContact(hotel.contact?.line);
+  const stayLat = Number(hotel.lat);
+  const stayLng = Number(hotel.lng);
+  const hasCoords = hotel.lat != null && hotel.lng != null && Number.isFinite(stayLat) && Number.isFinite(stayLng) && stayLat !== 0;
   // signed-in but unverified accounts must confirm their email before contacting hosts
   const contactLocked = !!(user && !user.isVerified);
 
@@ -444,6 +452,18 @@ export const HotelDetail: React.FC = () => {
           {/* Location Map */}
           <div className="detail-section">
             <h2>{t('hotelDetail.locationTitle')}</h2>
+            {hasCoords ? (
+              <>
+                <p className="location-line">
+                  <span>{hotel.location}</span>
+                  <a href={`https://www.google.com/maps/search/?api=1&query=${stayLat},${stayLng}`} target="_blank" rel="noopener noreferrer">
+                    {t('nearby.openInMaps')}
+                  </a>
+                </p>
+                <NearbyPlaces lat={stayLat} lng={stayLng} stayName={hotel.name} />
+              </>
+            ) : (
+            <>
             <div className="map-container" style={{ width: '100%', height: '400px', borderRadius: '20px', overflow: 'hidden', marginTop: '16px', boxShadow: '0 4px 15px rgba(0,0,0,0.05)' }}>
               <iframe
                 title={`Map of ${hotel.name}`}
@@ -459,6 +479,8 @@ export const HotelDetail: React.FC = () => {
             <p style={{ marginTop: '16px', fontSize: '0.95rem', color: '#64748b', display: 'flex', alignItems: 'center', gap: '8px' }}>
               {hotel.location}
             </p>
+            </>
+            )}
           </div>
 
           {/* Contact */}

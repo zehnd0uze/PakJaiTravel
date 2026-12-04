@@ -6,9 +6,7 @@ import { type Property } from '../types';
 import { CHIANG_DAO_ATLAS_STAYS, type ChiangDaoZoneId } from '../utils/chiangDaoStays';
 import { useSavedStays } from '../hooks/useSavedStays';
 import './ChiangDaoArtMap.css';
-// MapLibre finds its worker next to its own bundle, which Vite moves; point it at
-// the real file so terrain (elevation) tiles can be decoded
-import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
+import { loadMapLibre } from '../utils/maplibre';
 
 interface ChiangDaoArtMapProps {
   properties: Property[];
@@ -217,11 +215,9 @@ export const ChiangDaoArtMap: React.FC<ChiangDaoArtMapProps> = ({ properties }) 
     let map: MLMap | null = null;
 
     (async () => {
-      const ml = await import('maplibre-gl');
-      await import('maplibre-gl/dist/maplibre-gl.css');
+      const ml = await loadMapLibre();
       if (cancelled || !mapContainerRef.current) return;
 
-      ml.setWorkerUrl(maplibreWorkerUrl);
       mlRef.current = ml;
       const zone = ZONES.find(z => z.id === activeZone) || ZONES[0];
       map = new ml.Map({

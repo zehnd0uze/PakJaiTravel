@@ -848,5 +848,45 @@
       "guide3Title": "Verified Owner Standards",
       "guide3Body": "Verified hosts receive a badge and priority placement in the Heritage Collection. Keep pricing transparent and respond promptly to traveler inquiries."
     }
+  },
+  "nearby": {
+    "title": "What's nearby",
+    "filterLabel": "Filter nearby places",
+    "all": "All",
+    "mapLabel": "Map of places near {{stay}}",
+    "cat": {
+      "food": "Cafés & food",
+      "temple": "Temples",
+      "nature": "Nature & sights",
+      "essentials": "Essentials"
+    },
+    "kind": {
+      "cafe": "Café",
+      "restaurant": "Restaurant",
+      "place_of_worship": "Temple",
+      "peak": "Mountain",
+      "viewpoint": "Viewpoint",
+      "waterfall": "Waterfall",
+      "hot_spring": "Hot spring",
+      "cave_entrance": "Cave",
+      "attraction": "Sight",
+      "marketplace": "Market",
+      "fuel": "Petrol station",
+      "atm": "ATM",
+      "pharmacy": "Pharmacy",
+      "hospital": "Hospital",
+      "convenience": "Convenience store",
+      "supermarket": "Supermarket"
+    },
+    "km": "{{n}} km",
+    "meters": "{{n}} m",
+    "directions": "Directions",
+    "directionsTo": "Directions to {{place}}",
+    "openInMaps": "Open in Google Maps",
+    "none": "No places mapped near this stay yet",
+    "loadError": "Couldn't load nearby places",
+    "retry": "Try again",
+    "note": "Distances are in a straight line; roads in the hills are longer.",
+    "source": "Map data © OpenStreetMap contributors, {{date}}."
   }
 }
