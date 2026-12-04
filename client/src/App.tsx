@@ -26,6 +26,7 @@ import { SessionTimeout } from './components/SessionTimeout';
 import { TermsPage } from './pages/TermsPage';
 import { PrivacyPage } from './pages/PrivacyPage';
 import { SavedStaysPage } from './pages/SavedStaysPage';
+import { TripPlannerPage } from './pages/TripPlannerPage';
 import { RouteStage } from './components/MotionLayer';
 
 function App() {
@@ -74,6 +75,7 @@ function App() {
                       <Route path="/hotels" element={<Hotels />} />
                       <Route path="/hotels/:id" element={<HotelDetail />} />
                       <Route path="/saved" element={<SavedStaysPage />} />
+                      <Route path="/trip" element={<TripPlannerPage />} />
                     </Routes>
                     </RouteStage>
                   </main>

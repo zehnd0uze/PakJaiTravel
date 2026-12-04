@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import { supabase } from '../utils/supabase';
 import { useTranslation } from 'react-i18next';
 import { useSavedStays } from '../hooks/useSavedStays';
+import { useTrip } from '../hooks/useTrip';
 import './Header.css';
 import { LogoMark } from './LogoMark';
 import { Button } from './Button';
@@ -11,6 +12,7 @@ import { Button } from './Button';
 export const Header: React.FC = () => {
   const { t, i18n } = useTranslation();
   const { savedCount } = useSavedStays();
+  const { isEmpty: tripEmpty } = useTrip();
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);       // desktop avatar dropdown
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false); // hamburger slide-out
@@ -18,7 +20,7 @@ export const Header: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
   // Pages whose top section is a photo: the bar stays transparent until scroll
-  const isHomePage = ['/', '/profile', '/community', '/hotels', '/saved', '/become-host'].includes(location.pathname);
+  const isHomePage = ['/', '/profile', '/community', '/hotels', '/saved', '/trip', '/become-host'].includes(location.pathname);
   // Stay detail pages open on a full-bleed photo on mobile; the bar sits on it until scrolled
   const isStayDetail = /^\/hotels\/[^/]+$/.test(location.pathname);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -370,6 +372,11 @@ export const Header: React.FC = () => {
             {savedCount > 0 && (
               <Link to="/saved" className="nav-link" style={{ marginRight: '1.5rem', fontSize: '0.875rem', fontWeight: 500 }}>
                 {t('saved.title')} ({savedCount})
+              </Link>
+            )}
+            {(savedCount > 0 || !tripEmpty) && (
+              <Link to="/trip" className="nav-link" style={{ marginRight: '1.5rem', fontSize: '0.875rem', fontWeight: 500 }}>
+                {t('trip.navLink')}
               </Link>
             )}
             <Link 

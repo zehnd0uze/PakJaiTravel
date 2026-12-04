@@ -1,108 +1,16 @@
-import React, { useEffect, useState, useMemo } from 'react';
+import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { supabase } from '../utils/supabase';
 import { useSavedStays } from '../hooks/useSavedStays';
-import { CHIANG_DAO_ATLAS_STAYS } from '../utils/chiangDaoStays';
+import { useStayDetails } from '../hooks/useStayDetails';
 import { getStayPracticalInfo } from '../utils/stayPracticalInfo';
 import './SavedStaysPage.css';
-
-interface SavedStayItem {
-  id: string;
-  name: string;
-  type: string;
-  location: string;
-  district?: string;
-  pricePerNight: number;
-  priceType?: 'per_night' | 'per_person';
-  rating: number;
-  reviews: number;
-  imageUrl: string;
-  features?: string[];
-  amenities?: string[];
-  description?: string;
-}
 
 export const SavedStaysPage: React.FC = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { savedIds, toggleSaved, clearSaved } = useSavedStays();
-  const [liveMap, setLiveMap] = useState<Record<string, SavedStayItem>>({});
-  const [loading, setLoading] = useState(false);
-
-  // Fetch any saved IDs that aren't in the static Chiang Dao atlas
-  useEffect(() => {
-    const atlasSet = new Set(CHIANG_DAO_ATLAS_STAYS.map((s) => s.id));
-    const missingIds = savedIds.filter((id) => !atlasSet.has(id));
-    if (missingIds.length === 0) return;
-
-    let cancelled = false;
-    setLoading(true);
-    (async () => {
-      try {
-        const { data } = await supabase
-          .from('properties')
-          .select('*')
-          .in('id', missingIds);
-
-        if (!cancelled && data) {
-          const next: Record<string, SavedStayItem> = {};
-          data.forEach((p: any) => {
-            next[p.id] = {
-              id: p.id,
-              name: p.name,
-              type: p.type || 'Homestay',
-              location: p.location || `${p.district || 'Chiang Dao'}, ${p.province || 'Chiang Mai'}`,
-              district: p.district,
-              pricePerNight: Number(p.price_per_night || p.price || 0),
-              priceType: p.price_type || 'per_night',
-              rating: Number(p.rating || 0),
-              reviews: Number(p.reviews || 0),
-              imageUrl: p.image_url || (Array.isArray(p.images) && p.images[0]) || '/doiluangbg.jpg',
-              features: p.features || [],
-              amenities: p.amenities || [],
-              description: p.description || '',
-            };
-          });
-          setLiveMap(next);
-        }
-      } finally {
-        if (!cancelled) setLoading(false);
-      }
-    })();
-
-    return () => {
-      cancelled = true;
-    };
-  }, [savedIds]);
-
-  const savedStays = useMemo<SavedStayItem[]>(() => {
-    const atlasLookup = new Map(CHIANG_DAO_ATLAS_STAYS.map((s) => [s.id, s]));
-    const result: SavedStayItem[] = [];
-    savedIds.forEach((id) => {
-      const atlas = atlasLookup.get(id);
-      if (atlas) {
-        result.push({
-          id: atlas.id,
-          name: atlas.name,
-          type: atlas.type,
-          location: atlas.location || atlas.zoneLabel,
-          district: atlas.district,
-          pricePerNight: Number(atlas.pricePerNight || 0),
-          priceType: atlas.price_type || 'per_night',
-          rating: Number(atlas.rating || 0),
-          reviews: Number(atlas.reviews || 0),
-          imageUrl: atlas.imageUrl || '/doiluangbg.jpg',
-          features: atlas.features || [],
-          amenities: atlas.amenities || [],
-          description: atlas.description || '',
-        });
-      } else if (liveMap[id]) {
-        result.push(liveMap[id]);
-      }
-    });
-    return result;
-  }, [savedIds, liveMap]);
+  const { stays: savedStays, loading } = useStayDetails(savedIds);
 
   return (
     <div className="saved-page animate-fade-in">
@@ -114,6 +22,9 @@ export const SavedStaysPage: React.FC = () => {
           </div>
           {savedStays.length > 0 && (
             <div className="saved-header-actions">
+              <button type="button" className="saved-plan-btn" onClick={() => navigate('/trip')}>
+                {t('trip.planCta')}
+              </button>
               <span className="saved-count-pill">{t('saved.count', { count: savedStays.length })}</span>
               <button type="button" className="saved-clear-btn" onClick={clearSaved}>
                 {t('saved.clearAll')}

@@ -55,6 +55,7 @@
   display: flex;
   align-items: center;
   gap: 12px;
+  flex-wrap: wrap;
 }
 
 .saved-count-pill {
@@ -332,4 +333,28 @@
     width: 100%;
     justify-content: space-between;
   }
+}
+
+/* jump from the shortlist to the trip planner */
+.saved-plan-btn {
+  height: 38px;
+  padding: 0 16px;
+  border: none;
+  border-radius: 999px;
+  background: #FFFFFF;
+  font-family: inherit;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--primary-color);
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.saved-plan-btn:hover {
+  background: #EEF3EF;
+}
+
+.saved-plan-btn:focus-visible {
+  outline: 2px solid #FFFFFF;
+  outline-offset: 2px;
 }
