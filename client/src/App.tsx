@@ -10,6 +10,7 @@ import { HotelDetail } from './pages/HotelDetail';
 import CommunityPage from './pages/CommunityPage';
 import ProfilePage from './pages/ProfilePage';
 import HostDashboard from './pages/HostDashboard';
+import AdminSecurity from './pages/admin/AdminSecurity';
 import BecomeHostPage from './pages/BecomeHostPage';
 import { AdminLayout } from './pages/admin/AdminLayout';
 import { AdminDashboard } from './pages/admin/AdminDashboard';
@@ -52,6 +53,7 @@ function App() {
               <Route path="claims" element={<AdminClaims />} />
               <Route path="users" element={<AdminUsers />} />
               <Route path="database" element={<AdminDatabase />} />
+              <Route path="security" element={<AdminSecurity />} />
             </Route>
 
             {/* Main public layout */}

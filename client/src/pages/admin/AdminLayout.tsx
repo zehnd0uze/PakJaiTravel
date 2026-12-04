@@ -12,6 +12,7 @@ export const AdminLayout: React.FC = () => {
   const [pendingClaimsCount, setPendingClaimsCount] = useState(0);
   const [pendingPropsCount, setPendingPropsCount] = useState(0);
   const [postsCount, setPostsCount] = useState(0);
+  const [securityOpenCount, setSecurityOpenCount] = useState(0);
   const [adminEmail, setAdminEmail] = useState('');
 
   const currentView = searchParams.get('view') || 'tables';
@@ -59,6 +60,27 @@ export const AdminLayout: React.FC = () => {
   useEffect(() => {
     fetchBadges();
   }, [location.pathname, location.search]);
+
+  // unreviewed high/medium security events, kept current live
+  useEffect(() => {
+    if (checking) return;
+    const countOpen = async () => {
+      const { count, error } = await supabase
+        .from('security_events')
+        .select('id', { count: 'exact', head: true })
+        .is('reviewed_at', null)
+        .in('severity', ['high', 'medium']);
+      if (!error && count !== null) setSecurityOpenCount(count);
+    };
+    countOpen();
+    const channel = supabase
+      .channel('admin-security-badge')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'security_events' }, () => countOpen())
+      .subscribe();
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [checking]);
 
   useEffect(() => {
     let isMounted = true;
@@ -230,6 +252,21 @@ export const AdminLayout: React.FC = () => {
                 </svg>
               </span>
               <span className="admin-nav-label">Users & Roles</span>
+            </button>
+
+            <button
+              className={`admin-nav-item ${isActive('/admin/security') ? 'active' : ''}`}
+              onClick={() => navigate('/admin/security')}
+            >
+              <span className="admin-nav-icon">
+                <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                </svg>
+              </span>
+              <span className="admin-nav-label">Security</span>
+              {securityOpenCount > 0 && (
+                <span className="admin-nav-badge alert">{securityOpenCount}</span>
+              )}
             </button>
           </div>
 
