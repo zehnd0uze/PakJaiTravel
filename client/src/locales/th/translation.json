@@ -647,7 +647,13 @@
     "loginToPost": "กรุณาเข้าสู่ระบบเพื่อแชร์โพสต์",
     "potw": "ภาพแห่งสัปดาห์",
     "topPlaces": "สถานที่ยอดนิยม",
-    "postsCount_other": "{{count}} โพสต์"
+    "postsCount_other": "{{count}} โพสต์",
+    "spotlightTitle": "ช่วงเวลา",
+    "spotlightTitleEm": "ประทับใจ",
+    "spotlightLabel": "ช่วงเวลาประทับใจ",
+    "spotlightSub": "ภาพที่นักเดินทางกดถูกใจมากที่สุด",
+    "spotlightCount_other": "แชร์แล้ว {{count}} เรื่องราว",
+    "spotlightTag": "ภาพเด่น"
   },
   "post": {
     "likes_other": "ถูกใจ {{count}} ครั้ง",

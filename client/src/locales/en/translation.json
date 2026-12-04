@@ -649,7 +649,14 @@
     "potw": "Picture of the Week",
     "topPlaces": "Top places",
     "postsCount_one": "{{count}} post",
-    "postsCount_other": "{{count}} posts"
+    "postsCount_other": "{{count}} posts",
+    "spotlightTitle": "Visual",
+    "spotlightTitleEm": "Moments",
+    "spotlightLabel": "Visual Moments",
+    "spotlightSub": "The most-liked photos travelers have shared",
+    "spotlightCount_one": "{{count}} story shared",
+    "spotlightCount_other": "{{count}} stories shared",
+    "spotlightTag": "Featured Frame"
   },
   "post": {
     "likes_one": "{{count}} like",

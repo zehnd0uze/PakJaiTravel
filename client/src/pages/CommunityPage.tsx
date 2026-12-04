@@ -294,18 +294,18 @@ const CommunityPage: React.FC = () => {
 
         {/* ── Featured Visual Moments Strip ── */}
         {!loading && spotlightPosts.length > 0 && (
-          <section className="journal-spotlight" aria-label="Featured Visual Moments">
+          <section className="journal-spotlight" aria-label={t('journal.spotlightLabel')}>
             <div className="journal-spotlight-head">
               <div>
                 <h2 className="journal-spotlight-title">
-                  Visual <em>Moments</em>
+                  {t('journal.spotlightTitle')} <em>{t('journal.spotlightTitleEm')}</em>
                 </h2>
                 <p className="journal-spotlight-sub">
-                  Selected frames and stories captured by travelers this week
+                  {t('journal.spotlightSub')}
                 </p>
               </div>
               <span className="journal-spotlight-count">
-                {posts.length} {posts.length === 1 ? 'story shared' : 'stories shared'}
+                {t('journal.spotlightCount', { count: posts.length })}
               </span>
             </div>
 
@@ -336,7 +336,7 @@ const CommunityPage: React.FC = () => {
                           {p.locationTag}
                         </span>
                       ) : (
-                        <span className="spotlight-tag">Featured Frame</span>
+                        <span className="spotlight-tag">{t('journal.spotlightTag')}</span>
                       )}
 
                       <span className="spotlight-likes">
