@@ -905,5 +905,16 @@
     "photoCaption": "Doi Luang Chiang Dao",
     "signInTitle": "Sign in to host",
     "signInLead": "Sign in to add your stay and manage your listings"
+  },
+  "imageSafety": {
+    "empty": "This file is empty.",
+    "tooLarge": "This photo is too large (max 25 MB). Please choose a smaller photo.",
+    "notImage": "Only photos can be uploaded: JPG, PNG, WEBP, GIF, AVIF or HEIC.",
+    "unreadable": "This photo could not be opened. Please choose a JPG, PNG or WEBP photo.",
+    "heic": "This browser can't read HEIC photos. Please save the photo as JPG and try again.",
+    "tooManyPixels": "This photo has too many pixels. Please choose a smaller photo.",
+    "processFailed": "This photo could not be processed. Please try another photo.",
+    "badLink": "Please paste a full https:// link to a photo.",
+    "rejected": "That link or file isn't a photo we can use."
   }
 }

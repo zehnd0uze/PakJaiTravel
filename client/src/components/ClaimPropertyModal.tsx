@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext';
 import { supabase } from '../utils/supabase';
 import { uploadToCloudinary } from '../utils/cloudinary';
-import { compressImage } from '../utils/imageCompression';
+import { IMAGE_ACCEPT, imageErrorMessage } from '../utils/imageSafety';
 import './ClaimPropertyModal.css';
 
 interface ClaimPropertyModalProps {
@@ -100,12 +100,11 @@ export const ClaimPropertyModal: React.FC<ClaimPropertyModalProps> = ({
     try {
       setUploadingProof(true);
       setError('');
-      const compressed = await compressImage(file);
-      const uploadedUrl = await uploadToCloudinary(compressed);
+      const uploadedUrl = await uploadToCloudinary(file);
       setProofUrl(uploadedUrl);
     } catch (err: any) {
       console.error('Proof upload failed:', err);
-      setError(t('claimModal.errUpload'));
+      setError(imageErrorMessage(err, t, t('claimModal.errUpload')));
     } finally {
       setUploadingProof(false);
     }
@@ -319,7 +318,7 @@ export const ClaimPropertyModal: React.FC<ClaimPropertyModalProps> = ({
                 <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
                   <input
                     type="file"
-                    accept="image/*"
+                    accept={IMAGE_ACCEPT}
                     onChange={handleProofUpload}
                     disabled={uploadingProof}
                     style={{ fontSize: '0.85rem' }}

@@ -4,8 +4,8 @@ import { useAuth } from '../context/AuthContext';
 import { useTranslation } from 'react-i18next';
 import { type Property } from '../types';
 import { supabase } from '../utils/supabase';
-import { uploadToCloudinary } from '../utils/cloudinary';
-import { compressImage } from '../utils/imageCompression';
+import { uploadToCloudinary, uploadImageFromUrl } from '../utils/cloudinary';
+import { IMAGE_ACCEPT, imageErrorMessage } from '../utils/imageSafety';
 import { TermsModal } from './TermsModal';
 import { parseLineContact } from '../utils/line';
 import './PropertyEditModal.css';
@@ -175,17 +175,9 @@ const PropertyEditModal: React.FC<PropertyEditModalProps> = ({ property, onClose
       const originalFiles = Array.from(e.target.files);
       const newUrls: string[] = [];
 
+      // each photo is checked and re-encoded inside uploadToCloudinary
       for (const file of originalFiles) {
-        let fileToUpload = file;
-        if (file.type.startsWith('image/')) {
-          try {
-            fileToUpload = await compressImage(file);
-          } catch (compErr) {
-            console.warn('Image compression fallback:', compErr);
-          }
-        }
-
-        const url = await uploadToCloudinary(fileToUpload);
+        const url = await uploadToCloudinary(file);
         if (url) {
           newUrls.push(url);
         }
@@ -193,17 +185,27 @@ const PropertyEditModal: React.FC<PropertyEditModalProps> = ({ property, onClose
 
       setImages(prev => [...prev, ...newUrls]);
     } catch (err: any) {
-      setError(err.message || 'Failed to upload image. You can also paste image URLs directly.');
+      setError(imageErrorMessage(err, t, err?.message || 'Failed to upload image.'));
     } finally {
       setUploading(false);
       e.target.value = '';
     }
   };
 
-  const handleAddCustomImageUrl = () => {
-    if (customImageUrl.trim()) {
-      setImages(prev => [...prev, customImageUrl.trim()]);
+  // a pasted link is copied to our own image host first, never stored as-is
+  const handleAddCustomImageUrl = async () => {
+    const link = customImageUrl.trim();
+    if (!link || uploading) return;
+    setUploading(true);
+    setError('');
+    try {
+      const url = await uploadImageFromUrl(link);
+      setImages(prev => [...prev, url]);
       setCustomImageUrl('');
+    } catch (err: any) {
+      setError(imageErrorMessage(err, t, err?.message || 'Failed to add image link.'));
+    } finally {
+      setUploading(false);
     }
   };
 
@@ -506,7 +508,7 @@ const PropertyEditModal: React.FC<PropertyEditModalProps> = ({ property, onClose
                     type="file" 
                     id="property-file-input"
                     multiple 
-                    accept="image/*"
+                    accept={IMAGE_ACCEPT}
                     onChange={handleFileUpload}
                     disabled={uploading}
                     style={{ display: 'none' }}

@@ -4,7 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import { type Property } from '../types';
 import { supabase } from '../utils/supabase';
 import { uploadToCloudinary } from '../utils/cloudinary';
-import { compressImage } from '../utils/imageCompression';
+import { IMAGE_ACCEPT, imageErrorMessage } from '../utils/imageSafety';
 import './HostPostCreation.css';
 
 interface HostPostCreationProps {
@@ -86,21 +86,13 @@ const HostPostCreation: React.FC<HostPostCreationProps> = ({ onPostCreated, init
     setError('');
 
     try {
-      let compressed = file;
-      if (file.type.startsWith('image/')) {
-        try {
-          compressed = await compressImage(file);
-        } catch (cErr) {
-          console.warn('Compression fallback:', cErr);
-        }
-      }
-
-      const url = await uploadToCloudinary(compressed);
+      // checked and re-encoded inside uploadToCloudinary
+      const url = await uploadToCloudinary(file);
       if (url) {
         setImageUrl(url);
       }
     } catch (err: any) {
-      setError(err.message || t('hostPost.errUpload'));
+      setError(imageErrorMessage(err, t, err?.message || t('hostPost.errUpload')));
     } finally {
       setIsUploading(false);
       e.target.value = '';
@@ -207,7 +199,7 @@ const HostPostCreation: React.FC<HostPostCreationProps> = ({ onPostCreated, init
           <input
             type="file"
             ref={fileInputRef}
-            accept="image/*"
+            accept={IMAGE_ACCEPT}
             style={{ display: 'none' }}
             onChange={handleImageFile}
           />

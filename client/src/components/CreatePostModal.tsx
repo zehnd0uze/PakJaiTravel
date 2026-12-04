@@ -5,6 +5,7 @@ import { type Post } from '../types';
 import { uploadToCloudinary } from '../utils/cloudinary';
 import { supabase } from '../utils/supabase';
 import { compressImage } from '../utils/imageCompression';
+import { IMAGE_ACCEPT, imageErrorMessage } from '../utils/imageSafety';
 import PlaceSearchPicker from './PlaceSearchPicker';
 import { getPostPhotos, MAX_POST_PHOTOS } from '../utils/postPhotos';
 import './CreatePostModal.css';
@@ -102,9 +103,16 @@ const CreatePostModal: React.FC<CreatePostModalProps> = ({ onClose, onPostCreate
 
     const added: PostPhoto[] = [];
     let tooBig = false;
+    let rejected = '';
     for (const originalFile of images.slice(0, room)) {
-      // Auto-compress the image to prevent upload limits
-      const file = await compressImage(originalFile);
+      // check the photo by its bytes and re-encode it (see imageSafety.ts)
+      let file: File;
+      try {
+        file = await compressImage(originalFile);
+      } catch (err) {
+        rejected = imageErrorMessage(err, t, t('createPost.errors.tooBig'));
+        continue;
+      }
 
       // Cloudinary unsigned upload limit is usually 10MB
       if (file.size > 10 * 1024 * 1024) {
@@ -114,7 +122,8 @@ const CreatePostModal: React.FC<CreatePostModalProps> = ({ onClose, onPostCreate
       added.push({ id: `${file.name}-${file.size}-${Math.random()}`, preview: URL.createObjectURL(file), file });
     }
 
-    if (tooBig) setError(t('createPost.errors.tooBig'));
+    if (rejected) setError(rejected);
+    else if (tooBig) setError(t('createPost.errors.tooBig'));
     else if (images.length > room) setError(t('createPost.errors.maxPhotos', { max: MAX_POST_PHOTOS }));
     else setError('');
 
@@ -243,7 +252,7 @@ const CreatePostModal: React.FC<CreatePostModalProps> = ({ onClose, onPostCreate
 
           <input
             type="file"
-            accept="image/*"
+            accept={IMAGE_ACCEPT}
             multiple
             hidden
             ref={fileInputRef}

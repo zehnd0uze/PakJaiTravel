@@ -5,6 +5,7 @@ import { useFollows } from '../hooks/useFollows';
 import { useNavigate, useParams } from 'react-router-dom';
 import { supabase } from '../utils/supabase';
 import { uploadToCloudinary } from '../utils/cloudinary';
+import { IMAGE_ACCEPT, imageErrorMessage } from '../utils/imageSafety';
 import PostCard from '../components/PostCard';
 import CreatePostModal from '../components/CreatePostModal';
 import ProfileSettingsModal from '../components/ProfileSettingsModal';
@@ -162,7 +163,7 @@ const ProfilePage: React.FC = () => {
       await updateProfile({ [field]: url });
     } catch (err) {
       console.error(`Failed to upload ${field}:`, err);
-      setUploadError(t('profile.uploadError'));
+      setUploadError(imageErrorMessage(err, t, t('profile.uploadError')));
     } finally {
       setUploading(false);
     }
@@ -270,7 +271,7 @@ const ProfilePage: React.FC = () => {
               <input
                 ref={avatarInputRef}
                 type="file"
-                accept="image/*"
+                accept={IMAGE_ACCEPT}
                 className="sr-only"
                 onChange={(e) => {
                   const file = e.target.files?.[0];
@@ -399,7 +400,7 @@ const ProfilePage: React.FC = () => {
                     <input
                       ref={coverInputRef}
                       type="file"
-                      accept="image/*"
+                      accept={IMAGE_ACCEPT}
                       className="sr-only"
                       onChange={(e) => {
                         const file = e.target.files?.[0];

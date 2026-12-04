@@ -146,7 +146,17 @@ app.use('/api/posts', postsRoutes);
 app.use('/api/admin', adminRoutes);
 
 // Serve static uploaded files from persistent data/uploads folder
-app.use('/uploads', express.static(path.join(__dirname, 'data/uploads')));
+// Uploaded photos are served as inert files: only image types, never run as a
+// page or script even if something slipped through
+const UPLOAD_TYPES = { '.jpg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp', '.gif': 'image/gif' };
+app.use('/uploads', (req, res, next) => {
+  if (!UPLOAD_TYPES[path.extname(req.path).toLowerCase()]) return res.status(404).end();
+  res.set({
+    'X-Content-Type-Options': 'nosniff',
+    'Content-Security-Policy': "default-src 'none'; sandbox",
+  });
+  next();
+}, express.static(path.join(__dirname, 'data/uploads'), { dotfiles: 'deny', index: false }));
 
 // Endpoint for Verified Chiang Dao Properties
 app.get('/api/chiangdao/accommodations', (req, res) => {

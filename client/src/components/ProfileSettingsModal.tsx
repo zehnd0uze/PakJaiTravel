@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext';
 import { uploadToCloudinary } from '../utils/cloudinary';
+import { IMAGE_ACCEPT, imageErrorMessage } from '../utils/imageSafety';
 import './ProfileSettingsModal.css';
 
 interface Props {
@@ -40,7 +41,7 @@ const ProfileSettingsModal: React.FC<Props> = ({ onClose }) => {
       await updateProfile({ avatar: url });
     } catch (err) {
       console.error('Failed to upload avatar:', err);
-      setError(t('profileSettings.photoError'));
+      setError(imageErrorMessage(err, t, t('profileSettings.photoError')));
     } finally {
       setUploadingAvatar(false);
     }
@@ -103,7 +104,7 @@ const ProfileSettingsModal: React.FC<Props> = ({ onClose }) => {
               <input
                 ref={avatarInputRef}
                 type="file"
-                accept="image/*"
+                accept={IMAGE_ACCEPT}
                 className="psm-hidden-input"
                 onChange={(e) => {
                   const file = e.target.files?.[0];

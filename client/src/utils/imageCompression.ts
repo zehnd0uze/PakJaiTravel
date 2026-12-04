@@ -1,8 +1,11 @@
+import { inspectImage, UnsafeImageError } from './imageSafety';
+
 /**
  * Facebook-style HD Photo Compression
  * - Preserves up to 2048px (2K HD) on the longest edge
  * - Uses multi-step high-quality downsampling to keep fine details sharp
  * - Targets ~350KB–650KB per photo using WebP (with JPEG fallback)
+ * - Always re-encodes, so only pixels are uploaded (see imageSafety.ts)
  */
 
 export interface CompressOptions {
@@ -16,7 +19,6 @@ export interface CompressOptions {
 
 type MarkedFile = File & { __pakjaiHdCompressed?: boolean };
 
-const SKIP_BELOW_BYTES = 450 * 1024; // 450 KB
 const DEFAULT_MAX_DIMENSION = 2048;
 const DEFAULT_TARGET_MAX_BYTES = 650 * 1024; // 650 KB target (like Facebook HD)
 const MIN_QUALITY = 0.68;
@@ -104,17 +106,18 @@ const drawHighQualityScaled = (
   return canvas;
 };
 
+/**
+ * Checks that the file is a real photo, then always redraws it onto a fresh
+ * canvas and re-encodes it, so nothing from the original file except its
+ * pixels is uploaded (no hidden payloads, no EXIF/GPS metadata). Throws an
+ * UnsafeImageError for anything that is not a photo.
+ */
 export const compressImage = async (
   file: File,
   options: CompressOptions = {}
 ): Promise<File> => {
-  // Never double-compress an already-processed file
+  // Never redo a file this function already produced
   if ((file as MarkedFile).__pakjaiHdCompressed) {
-    return file;
-  }
-
-  // Animated GIFs should not be flattened to a static canvas
-  if (file.type === 'image/gif' && file.size <= 2 * 1024 * 1024) {
     return file;
   }
 
@@ -122,81 +125,54 @@ export const compressImage = async (
   const targetMaxBytes = options.targetMaxBytes ?? DEFAULT_TARGET_MAX_BYTES;
   const startQuality = options.initialQuality ?? 0.88;
 
-  return new Promise(resolve => {
-    const objectUrl = URL.createObjectURL(file);
-    const img = new Image();
+  const img = await inspectImage(file);
+  const origW = img.naturalWidth;
+  const origH = img.naturalHeight;
 
-    img.onload = async () => {
-      URL.revokeObjectURL(objectUrl);
+  let width = origW;
+  let height = origH;
+  if (width > height) {
+    if (width > maxDimension) {
+      height = Math.round((height * maxDimension) / width);
+      width = maxDimension;
+    }
+  } else if (height > maxDimension) {
+    width = Math.round((width * maxDimension) / height);
+    height = maxDimension;
+  }
 
-      const origW = img.naturalWidth || img.width;
-      const origH = img.naturalHeight || img.height;
+  const canvas = drawHighQualityScaled(img, width, height);
 
-      // If already compact and within 2048px HD bounds, keep original
-      if (file.size <= SKIP_BELOW_BYTES && origW <= maxDimension && origH <= maxDimension) {
-        const marked = file as MarkedFile;
-        marked.__pakjaiHdCompressed = true;
-        resolve(marked);
-        return;
-      }
+  // Prefer WebP for sharper detail at smaller sizes; fall back to JPEG
+  let mimeType = 'image/webp';
+  let ext = '.webp';
+  let quality = startQuality;
+  let blob = await canvasToBlob(canvas, mimeType, quality);
 
-      let width = origW;
-      let height = origH;
+  if (!blob || blob.type !== 'image/webp') {
+    mimeType = 'image/jpeg';
+    ext = '.jpg';
+    blob = await canvasToBlob(canvas, mimeType, quality);
+  }
 
-      if (width > height) {
-        if (width > maxDimension) {
-          height = Math.round((height * maxDimension) / width);
-          width = maxDimension;
-        }
-      } else if (height > maxDimension) {
-        width = Math.round((width * maxDimension) / height);
-        height = maxDimension;
-      }
+  // Step quality down gently until under the target size
+  while (blob && blob.size > targetMaxBytes && quality > MIN_QUALITY) {
+    quality = Number((quality - 0.06).toFixed(2));
+    const nextBlob = await canvasToBlob(canvas, mimeType, quality);
+    if (!nextBlob) break;
+    blob = nextBlob;
+  }
 
-      const canvas = drawHighQualityScaled(img, width, height);
+  if (!blob) {
+    throw new UnsafeImageError('processFailed');
+  }
 
-      // Prefer WebP for sharper HD detail at smaller byte sizes; fall back to JPEG
-      let mimeType = 'image/webp';
-      let ext = '.webp';
-      let quality = startQuality;
-      let blob = await canvasToBlob(canvas, mimeType, quality);
-
-      if (!blob || blob.type !== 'image/webp') {
-        mimeType = 'image/jpeg';
-        ext = '.jpg';
-        blob = await canvasToBlob(canvas, mimeType, quality);
-      }
-
-      // Step down quality gently until under targetMaxBytes (~650 KB) while keeping HD clarity
-      while (blob && blob.size > targetMaxBytes && quality > MIN_QUALITY) {
-        quality = Number((quality - 0.06).toFixed(2));
-        const nextBlob = await canvasToBlob(canvas, mimeType, quality);
-        if (!nextBlob) break;
-        blob = nextBlob;
-      }
-
-      if (!blob || (blob.size >= file.size && origW <= maxDimension && origH <= maxDimension)) {
-        const marked = file as MarkedFile;
-        marked.__pakjaiHdCompressed = true;
-        resolve(marked);
-        return;
-      }
-
-      const baseName = file.name.replace(/\.[^/.]+$/, '');
-      const compressedFile = new File([blob], `${baseName}${ext}`, {
-        type: mimeType,
-        lastModified: Date.now(),
-      }) as MarkedFile;
-      compressedFile.__pakjaiHdCompressed = true;
-
-      resolve(compressedFile);
-    };
-
-    img.onerror = () => {
-      URL.revokeObjectURL(objectUrl);
-      resolve(file);
-    };
-
-    img.src = objectUrl;
-  });
+  // keep only a plain base name; the extension always matches the new format
+  const baseName = (file.name.replace(/\.[^/.]+$/, '').replace(/[^\w\-]+/g, '-').slice(0, 60)) || 'photo';
+  const cleanFile = new File([blob], `${baseName}${ext}`, {
+    type: mimeType,
+    lastModified: Date.now(),
+  }) as MarkedFile;
+  cleanFile.__pakjaiHdCompressed = true;
+  return cleanFile;
 };
