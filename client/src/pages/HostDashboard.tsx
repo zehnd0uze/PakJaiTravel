@@ -22,7 +22,7 @@ interface UserClaim {
 
 const HostDashboard: React.FC = () => {
   const { t } = useTranslation();
-  const { user, updateProfile } = useAuth();
+  const { user, updateProfile, openAuthModal } = useAuth();
   const [searchParams] = useSearchParams();
   const [activeTab, setActiveTab] = useState<'properties' | 'updates'>('properties');
   const [statusFilter, setStatusFilter] = useState<'all' | 'published' | 'pending'>('all');
@@ -299,8 +299,11 @@ const HostDashboard: React.FC = () => {
     return (
       <div className="container dashboard-gate animate-fade-in">
         <div className="gate-card">
-          <h2>Sign In Required</h2>
-          <p>Please sign in to access your host dashboard.</p>
+          <h2>{t('hostGate.signInTitle')}</h2>
+          <p>{t('hostGate.signInLead')}</p>
+          <Button variant="primary" size="lg" onClick={() => openAuthModal('login')}>
+            {t('header.login')}
+          </Button>
         </div>
       </div>
     );
@@ -309,23 +312,41 @@ const HostDashboard: React.FC = () => {
   if (user?.role !== 'host') {
     return (
       <div className="host-dashboard-wrapper">
-        <div className="container dashboard-gate animate-fade-in">
-          <div className="gate-card">
-            <h2>Become a Verified Host</h2>
-            <p>
-              Welcome, {user.name}! To activate your host status and access the dashboard, list your first accommodation below.
-            </p>
-            <Button 
-              variant="primary" 
-              size="lg" 
-              onClick={handleActivateHost}
-              disabled={activating}
-            >
-              {activating ? 'Activating Host Mode...' : 'Add Property & Activate Host Mode'}
-            </Button>
-          </div>
+        <div className="container host-gate animate-fade-in">
+          <section className="host-gate-panel" aria-labelledby="host-gate-title">
+            <div className="host-gate-photo" role="img" aria-label={t('hostGate.photoCaption')}>
+              <span>{t('hostGate.photoCaption')}</span>
+            </div>
+
+            <div className="host-gate-body">
+              <span className="host-gate-eyebrow">{t('hostGate.eyebrow')}</span>
+              <h1 id="host-gate-title">{t('hostGate.title')}</h1>
+              <p className="host-gate-lead">{t('hostGate.lead', { name: user.name })}</p>
+
+              <ol className="host-gate-steps">
+                {[1, 2, 3].map(n => (
+                  <li key={n}>
+                    <span className="host-gate-num" aria-hidden="true">{n}</span>
+                    <div>
+                      <strong>{t(`hostGate.step${n}Title`)}</strong>
+                      <span>{t(`hostGate.step${n}Desc`)}</span>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+
+              <div className="host-gate-actions">
+                <Button variant="primary" size="lg" onClick={handleActivateHost} disabled={activating}>
+                  {activating ? t('hostGate.activating') : t('hostGate.cta')}
+                </Button>
+                <button type="button" className="host-gate-claim" onClick={() => setShowClaimModal(true)}>
+                  {t('hostGate.claim')}
+                </button>
+              </div>
+            </div>
+          </section>
         </div>
-        
+
         {showPropertyModal && (
           <PropertyEditModalComp 
             property={undefined}
@@ -346,6 +367,12 @@ const HostDashboard: React.FC = () => {
             }}
           />
         )}
+
+        <ClaimPropertyModal
+          isOpen={showClaimModal}
+          onClose={() => setShowClaimModal(false)}
+          onClaimSubmitted={() => setShowClaimModal(false)}
+        />
       </div>
     );
   }

@@ -888,5 +888,22 @@
     "retry": "Try again",
     "note": "Distances are in a straight line; roads in the hills are longer.",
     "source": "Map data © OpenStreetMap contributors, {{date}}."
+  },
+  "hostGate": {
+    "eyebrow": "Host on PakJai",
+    "title": "List your stay in Chiang Dao",
+    "lead": "Hi {{name}}. Add your first stay and your host dashboard opens, where you can edit listings and post updates for guests.",
+    "step1Title": "Add your stay",
+    "step1Desc": "Photos, price, amenities and how guests can reach you",
+    "step2Title": "We check it",
+    "step2Desc": "New listings go live once the team has reviewed them",
+    "step3Title": "Guests contact you",
+    "step3Desc": "Directly on LINE or by phone, with no commission",
+    "cta": "Add your stay",
+    "activating": "Setting up your dashboard…",
+    "claim": "Already on PakJai? Claim your stay",
+    "photoCaption": "Doi Luang Chiang Dao",
+    "signInTitle": "Sign in to host",
+    "signInLead": "Sign in to add your stay and manage your listings"
   }
 }
