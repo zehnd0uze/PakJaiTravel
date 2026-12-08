@@ -7,8 +7,11 @@
 .bh-hero {
   background:
     var(--photo-fade),
-    var(--photo-scrim),
-    url('/doiluangbg.jpg') center 40% / cover no-repeat;
+    var(--art-scrim),
+    /* this hero is tall with centred text over the busy flower slope,
+       so shade the band the copy sits on a little more */
+    linear-gradient(180deg, rgba(22, 40, 32, 0) 20%, rgba(22, 40, 32, 0.26) 45%, rgba(22, 40, 32, 0.34) 78%, rgba(22, 40, 32, 0) 100%),
+    url('/art/hero-doiluang-1440.webp') center 40% / cover no-repeat;
   background-color: var(--bg-color, #FAFCFA);
   padding: 176px 0 184px;
   text-align: center;

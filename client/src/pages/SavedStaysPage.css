@@ -34,8 +34,8 @@
   transform: translateX(-50%);
   background:
     var(--photo-fade),
-    var(--photo-scrim),
-    url('/assets/hero-bg.jpg') center 72% / cover no-repeat;
+    var(--art-scrim),
+    image-set(url('/art/header-cloudsea-828.webp') 1x, url('/art/header-cloudsea-1920.webp') 2x) center 45% / cover no-repeat;
   pointer-events: none;
 }
 

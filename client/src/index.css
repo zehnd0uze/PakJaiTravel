@@ -29,6 +29,19 @@
     rgba(15, 24, 19, 0) 100%
   );
 
+  /* Pastel art headers: lighter than the photo scrim, so the pastels
+     stay bright while white titles still read on them */
+  --art-scrim: linear-gradient(
+    180deg,
+    rgba(22, 40, 32, 0.44) 0%,
+    rgba(22, 40, 32, 0.3) 40%,
+    rgba(22, 40, 32, 0.36) calc(100% - 180px),
+    rgba(22, 40, 32, 0.24) calc(100% - 140px),
+    rgba(22, 40, 32, 0.12) calc(100% - 104px),
+    rgba(22, 40, 32, 0.04) calc(100% - 60px),
+    rgba(22, 40, 32, 0) 100%
+  );
+
   /* Colors - High-End Editorial Inspiration */
   --primary-color: #2C4C3B; /* Deep Forest Green */
   --primary-hover: #1D3528;

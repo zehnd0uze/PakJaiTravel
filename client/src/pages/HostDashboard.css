@@ -64,7 +64,7 @@
 
 .host-gate-photo {
   position: relative;
-  background: url('/doiluangbg.jpg') center 55% / cover no-repeat;
+  background: url('/art/hero-doiluang-1440.webp') center 45% / cover no-repeat;
 }
 
 .host-gate-photo::after {

@@ -41,7 +41,7 @@
   color: #FFFFFF;
   background:
     linear-gradient(180deg, rgba(12, 22, 16, 0) 35%, rgba(12, 22, 16, 0.72) 100%),
-    url('/doiluangbg.jpg') center 55% / cover no-repeat;
+    url('/art/hero-doiluang-1440.webp') center 50% / cover no-repeat;
 }
 
 .auth-modal-banner h2 {
@@ -430,7 +430,7 @@
     padding: 0;
     background:
       linear-gradient(180deg, rgba(255, 255, 255, 0) 40%, #FFFFFF 100%),
-      url('/doiluangbg.jpg') center 55% / cover no-repeat;
+      url('/art/hero-doiluang-1440.webp') center 50% / cover no-repeat;
   }
 
   .auth-modal-banner .banner-content {

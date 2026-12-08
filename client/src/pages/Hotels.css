@@ -40,8 +40,8 @@
   transform: translateX(-50%);
   background:
     var(--photo-fade),
-    var(--photo-scrim),
-    url('/doiluangbg.jpg') center 55% / cover no-repeat;
+    var(--art-scrim),
+    url('/art/hero-doiluang-1440.webp') center 40% / cover no-repeat;
   pointer-events: none;
 }
 
