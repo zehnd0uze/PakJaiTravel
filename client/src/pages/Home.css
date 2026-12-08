@@ -750,16 +750,20 @@
   .mobile-app-hero {
     display: flex;
     flex-direction: column;
-    min-height: 380px;
-    /* The photo dissolves into the page colour, so the search card and the
-       section below sit on one continuous surface instead of a hard edge */
+    /* tall enough that the peak and sun rays show between the title and
+       the search card, instead of hiding behind it */
+    min-height: 520px;
+    /* The art dissolves into the page colour, so the search card and the
+       section below sit on one continuous surface instead of a hard edge.
+       The pastel scene is light, so only the top is shaded, for the logo
+       and the title; the middle stays clear to show the art. */
     background-color: var(--bg-color, #fafcfa);
     background-image:
       var(--photo-fade),
-      var(--photo-scrim),
-      image-set(url('/art/hero-doiluang-828.webp') 1x, url('/art/hero-doiluang-1440.webp') 2x);
+      linear-gradient(180deg, rgba(22, 40, 32, 0.5) 0%, rgba(22, 40, 32, 0.28) 30%, rgba(22, 40, 32, 0) 52%),
+      url('/art/hero-doiluang-1440.webp');
     background-size: 100% 100%, 100% 100%, cover;
-    background-position: center, center, center 30%;
+    background-position: center, center, 40% 30%;
     background-repeat: no-repeat;
     padding: calc(76px + env(safe-area-inset-top)) 16px 8px;
   }
