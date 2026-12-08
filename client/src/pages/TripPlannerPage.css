@@ -185,11 +185,16 @@
 
 .trip-day-empty {
   margin: 0;
-  padding: 14px 16px;
+  padding: 16px;
   border-radius: 12px;
   background: rgba(24, 36, 28, 0.03);
   font-size: 0.88rem;
   color: var(--text-secondary);
+  text-align: center;
+}
+
+.trip-day-empty p {
+  margin: 0;
 }
 
 .trip-icon-btn {
@@ -230,9 +235,11 @@
 .trip-stops::before {
   content: '';
   position: absolute;
-  top: 20px;
-  bottom: 20px;
-  left: 17px;
+  transform-origin: top center;
+  animation: tripRouteDraw 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.15s both;
+  top: 40px;
+  bottom: 40px;
+  left: 27px;
   border-left: 2px dashed rgba(194, 112, 78, 0.35);
 }
 
@@ -240,27 +247,50 @@
   position: relative;
   display: flex;
   align-items: flex-start;
-  gap: 12px;
+  gap: 16px;
   padding: 8px 0;
 }
 
-.trip-stop-icon {
-  position: relative;
-  flex-shrink: 0;
-  width: 36px;
-  height: 36px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 50%;
-  background: #F3F6F3;
-  color: var(--primary-color);
-  box-shadow: 0 0 0 4px #FFFFFF;
+@keyframes tripRouteDraw {
+  from { scale: 1 0; }
+  to { scale: 1 1; }
 }
 
-.trip-stop-icon.cat-temple { background: #F7EEE8; color: #A85A3A; }
-.trip-stop-icon.cat-market { background: #F4F1E6; color: #7A6A2E; }
-.trip-stop-icon.cat-village { background: #EEF2F6; color: #3E5770; }
+/* a stop that was just added pops in, poster first */
+.trip-stop.is-new {
+  animation: tripStopIn 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.trip-stop.is-new .trip-stop-poster {
+  animation: tripPosterPop 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes tripStopIn {
+  from { opacity: 0; translate: 0 10px; }
+}
+
+@keyframes tripPosterPop {
+  0% { scale: 0.6; rotate: -6deg; }
+  60% { scale: 1.08; rotate: 2deg; }
+  100% { scale: 1; rotate: 0deg; }
+}
+
+/* pastel risograph poster of the place */
+.trip-stop-poster {
+  position: relative;
+  flex-shrink: 0;
+  width: 56px;
+  height: 70px;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #FBF3E6;
+  box-shadow: 0 0 0 4px #FFFFFF, 0 1px 3px rgba(24, 36, 28, 0.12);
+}
+
+.trip-stop-poster .place-poster {
+  width: 100%;
+  height: 100%;
+}
 
 .trip-stop-body {
   flex: 1;
@@ -342,9 +372,9 @@
 }
 
 .trip-add-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+  gap: 12px;
   margin: 12px 0 0;
   padding: 0;
   list-style: none;
@@ -355,31 +385,67 @@
   from { opacity: 0; translate: 0 -4px; }
 }
 
-.trip-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 7px 12px;
+/* place picker: poster tiles */
+.trip-pick {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  padding: 0;
   border: none;
-  border-radius: 999px;
-  background: rgba(24, 36, 28, 0.045);
+  background: none;
   font-family: inherit;
-  font-size: 0.84rem;
-  color: #1C2720;
+  text-align: left;
   cursor: pointer;
-  transition: background-color 0.2s ease, scale 0.15s ease;
 }
 
-.trip-chip svg {
+.trip-pick-poster {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  border-radius: 12px;
+  background: #FBF3E6;
+  box-shadow: 0 0 0 1px rgba(24, 36, 28, 0.06);
+  transition: translate 0.2s ease, box-shadow 0.2s ease;
+}
+
+.trip-pick:hover .trip-pick-poster {
+  translate: 0 -2px;
+  box-shadow: 0 0 0 1px rgba(24, 36, 28, 0.08), 0 6px 16px rgba(24, 36, 28, 0.1);
+}
+
+.trip-pick-poster .place-poster-img {
+  transition: opacity 0.3s ease, scale 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.trip-pick:hover .trip-pick-poster .place-poster-img {
+  scale: 1.06;
+}
+
+.trip-pick:active .trip-pick-poster {
+  scale: 0.97;
+}
+
+.trip-pick-name {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  font-size: 0.84rem;
+  font-weight: 500;
+  line-height: 1.35;
+  color: #1C2720;
+}
+
+.trip-pick-name svg {
+  flex-shrink: 0;
+  margin-top: 1px;
   color: var(--text-secondary);
 }
 
-.trip-chip:hover {
-  background: rgba(44, 76, 59, 0.1);
-}
-
-.trip-chip:active {
-  scale: 0.96;
+.trip-pick:focus-visible {
+  outline: 2px solid var(--primary-color);
+  outline-offset: 4px;
+  border-radius: 12px;
 }
 
 /* night */
@@ -630,7 +696,6 @@
 }
 
 .trip-btn:focus-visible,
-.trip-chip:focus-visible,
 .trip-add-toggle:focus-visible,
 .trip-add-day:focus-visible,
 .trip-icon-btn:focus-visible,
@@ -668,6 +733,24 @@
     width: 28px;
   }
 
+  .trip-stop {
+    gap: 12px;
+  }
+
+  .trip-stop-poster {
+    width: 48px;
+    height: 60px;
+  }
+
+  .trip-stops::before {
+    left: 23px;
+  }
+
+  .trip-add-list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+
   .trip-summary dl {
     margin-bottom: 12px;
   }
@@ -675,6 +758,17 @@
 
 @media (prefers-reduced-motion: reduce) {
   .trip-add-list {
+    animation: none;
+  }
+
+  .trip-pick-poster,
+  .trip-pick-poster .place-poster-img {
+    transition: none;
+  }
+
+  .trip-stops::before,
+  .trip-stop.is-new,
+  .trip-stop.is-new .trip-stop-poster {
     animation: none;
   }
 }

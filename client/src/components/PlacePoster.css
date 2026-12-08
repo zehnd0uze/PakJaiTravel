@@ -1,0 +1,31 @@
+.place-poster {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  background: #FBF3E6;
+}
+
+.place-poster-art,
+.place-poster-img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.place-poster-img {
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.place-poster-img.is-ready {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .place-poster-img {
+    transition: none;
+  }
+}

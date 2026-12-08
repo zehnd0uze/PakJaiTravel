@@ -5,6 +5,7 @@ import { supabase } from '../utils/supabase';
 import { VerifiedBadge } from '../components/VerifiedBadge';
 import { useSavedStays } from '../hooks/useSavedStays';
 import { CHIANG_DAO_ATLAS_STAYS } from '../utils/chiangDaoStays';
+import { EmptyArt } from '../components/EmptyArt';
 import './Hotels.css';
 import { SelectMenu } from '../components/SelectMenu';
 
@@ -412,6 +413,7 @@ export const Hotels: React.FC = () => {
           </div>
         ) : (
           <div className="hotels-empty-state">
+            <EmptyArt name="empty-search" />
             <h3>{t('hotels.emptyTitle')}</h3>
             <p>
               {t('hotels.emptyBody')}

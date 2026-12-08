@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useSavedStays } from '../hooks/useSavedStays';
@@ -16,6 +16,8 @@ import {
 } from '../hooks/useTrip';
 import { CHIANG_DAO_PLACES, PLACE_BY_ID, type ChiangDaoPlace, type PlaceCategory } from '../utils/chiangDaoPlaces';
 import { SelectMenu } from '../components/SelectMenu';
+import { PlacePoster } from '../components/PlacePoster';
+import { EmptyArt } from '../components/EmptyArt';
 import './TripPlannerPage.css';
 
 const TUESDAY_MARKET = 'tuesday-market';
@@ -76,8 +78,30 @@ const DayCard: React.FC<DayCardProps> = ({ index, day, date, lang, stayOptions, 
   const full = day.placeIds.length >= MAX_PLACES_PER_DAY;
   const mapsUrl = mapsUrlFor(places, stay);
 
+  // motion: a new stop pops in, and stops slide to their new place when reordered
+  const [justAdded, setJustAdded] = useState<string | null>(null);
+  const stopEls = useRef(new Map<string, HTMLLIElement>());
+  const flipFrom = useRef<Map<string, number> | null>(null);
+
+  useLayoutEffect(() => {
+    const from = flipFrom.current;
+    flipFrom.current = null;
+    if (!from || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    stopEls.current.forEach((el, id) => {
+      const before = from.get(id);
+      if (before === undefined) return;
+      const dy = before - el.getBoundingClientRect().top;
+      if (Math.abs(dy) < 1) return;
+      el.animate([{ translate: `0 ${dy}px` }, { translate: '0 0' }], {
+        duration: 360,
+        easing: 'cubic-bezier(0.16, 1, 0.3, 1)',
+      });
+    });
+  }, [day.placeIds]);
+
   const move = (from: number, to: number) => {
     if (to < 0 || to >= day.placeIds.length) return;
+    flipFrom.current = new Map([...stopEls.current].map(([id, el]) => [id, el.getBoundingClientRect().top]));
     const ids = [...day.placeIds];
     const [item] = ids.splice(from, 1);
     ids.splice(to, 0, item);
@@ -86,6 +110,7 @@ const DayCard: React.FC<DayCardProps> = ({ index, day, date, lang, stayOptions, 
 
   const add = (id: string) => {
     if (full || day.placeIds.includes(id)) return;
+    setJustAdded(id);
     onChange({ ...day, placeIds: [...day.placeIds, id] });
   };
 
@@ -109,12 +134,25 @@ const DayCard: React.FC<DayCardProps> = ({ index, day, date, lang, stayOptions, 
       </header>
 
       {places.length === 0 ? (
-        <p className="trip-day-empty">{readOnly ? t('trip.noPlacesShared') : t('trip.noPlaces')}</p>
+        <div className="trip-day-empty">
+          <EmptyArt name="empty-trip" size="sm" />
+          <p>{readOnly ? t('trip.noPlacesShared') : t('trip.noPlaces')}</p>
+        </div>
       ) : (
         <ol className="trip-stops">
           {places.map((place, i) => (
-            <li key={place.id} className="trip-stop">
-              <span className={`trip-stop-icon cat-${place.category}`}><CategoryIcon category={place.category} /></span>
+            <li
+              key={place.id}
+              ref={el => {
+                if (el) stopEls.current.set(place.id, el);
+                else stopEls.current.delete(place.id);
+              }}
+              className={`trip-stop${justAdded === place.id ? ' is-new' : ''}`}
+              onAnimationEnd={e => {
+                if (e.target === e.currentTarget && justAdded === place.id) setJustAdded(null);
+              }}
+            >
+              <span className="trip-stop-poster"><PlacePoster placeId={place.id} /></span>
               <div className="trip-stop-body">
                 <strong>{place.name[lang]}</strong>
                 <span>{place.blurb[lang]}</span>
@@ -158,9 +196,12 @@ const DayCard: React.FC<DayCardProps> = ({ index, day, date, lang, stayOptions, 
             <ul className="trip-add-list">
               {remaining.map(place => (
                 <li key={place.id}>
-                  <button type="button" className="trip-chip" onClick={() => add(place.id)}>
-                    <CategoryIcon category={place.category} />
-                    {place.name[lang]}
+                  <button type="button" className="trip-pick" onClick={() => add(place.id)}>
+                    <PlacePoster placeId={place.id} className="trip-pick-poster" />
+                    <span className="trip-pick-name">
+                      <CategoryIcon category={place.category} />
+                      {place.name[lang]}
+                    </span>
                   </button>
                 </li>
               ))}

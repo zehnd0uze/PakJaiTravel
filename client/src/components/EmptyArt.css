@@ -1,0 +1,105 @@
+.empty-art {
+  position: relative;
+  display: block;
+  width: min(360px, 100%);
+  aspect-ratio: 4 / 3;
+  margin: 0 auto 24px;
+  overflow: hidden;
+  border-radius: 16px;
+  background: #FBF3E6;
+  isolation: isolate;
+}
+
+.empty-art--sm {
+  width: min(240px, 100%);
+  margin-bottom: 12px;
+  border-radius: 12px;
+}
+
+/* slow drifting zoom, like a camera breathing on the scene */
+.empty-art-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform-origin: 50% 70%;
+  animation: emptyArtDrift 22s ease-in-out infinite alternate;
+}
+
+@keyframes emptyArtDrift {
+  from { scale: 1; translate: 0 0; }
+  to { scale: 1.07; translate: -1.5% -1%; }
+}
+
+/* tiny white birds gliding across the sky */
+.empty-art-birds {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.empty-art-bird {
+  animation-name: emptyArtGlide;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+@keyframes emptyArtGlide {
+  0% { transform: translate(-30px, 0); }
+  50% { transform: translate(200px, -10px); }
+  100% { transform: translate(430px, 4px); }
+}
+
+.empty-art-wing {
+  fill: none;
+  stroke: #FFFFFF;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.9;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: emptyArtFlap 0.9s ease-in-out infinite alternate;
+}
+
+@keyframes emptyArtFlap {
+  from { scale: 1 1; }
+  to { scale: 1 0.35; }
+}
+
+/* soft mist rolling along the bottom of the scene */
+.empty-art-mist {
+  position: absolute;
+  left: -50%;
+  bottom: 14%;
+  width: 200%;
+  height: 34%;
+  pointer-events: none;
+  background:
+    radial-gradient(40% 50% at 20% 60%, rgba(255, 255, 255, 0.75), transparent 70%),
+    radial-gradient(35% 45% at 55% 50%, rgba(255, 255, 255, 0.6), transparent 70%),
+    radial-gradient(30% 40% at 85% 65%, rgba(255, 255, 255, 0.7), transparent 70%);
+  filter: blur(6px);
+  opacity: 0.7;
+  animation: emptyArtMist 28s ease-in-out infinite alternate;
+}
+
+@keyframes emptyArtMist {
+  from { translate: 0 0; }
+  to { translate: 22% -4%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .empty-art-img,
+  .empty-art-bird,
+  .empty-art-wing,
+  .empty-art-mist {
+    animation: none;
+  }
+
+  .empty-art-birds {
+    display: none;
+  }
+}

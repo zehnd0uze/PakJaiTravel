@@ -5,6 +5,7 @@ import { supabase } from '../utils/supabase';
 import { useAuth } from '../context/AuthContext';
 import { useFollows } from '../hooks/useFollows';
 import PostCard from '../components/PostCard';
+import { EmptyArt } from '../components/EmptyArt';
 import CreatePostModal from '../components/CreatePostModal';
 import JournalModal from '../components/JournalModal';
 import FindFriendsModal from '../components/FindFriendsModal';
@@ -549,6 +550,7 @@ const CommunityPage: React.FC = () => {
               )
             ) : (
               <div className="journal-empty">
+                <EmptyArt name={tab !== 'following' && (locationFilter || tab !== 'latest' || searchQuery) ? 'empty-search' : 'empty-journal'} />
                 <h2>
                   {tab === 'following'
                     ? t('social.followingEmptyTitle')

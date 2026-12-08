@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useSavedStays } from '../hooks/useSavedStays';
 import { useStayDetails } from '../hooks/useStayDetails';
 import { getStayPracticalInfo } from '../utils/stayPracticalInfo';
+import { EmptyArt } from '../components/EmptyArt';
 import './SavedStaysPage.css';
 
 export const SavedStaysPage: React.FC = () => {
@@ -39,9 +40,7 @@ export const SavedStaysPage: React.FC = () => {
           </div>
         ) : savedStays.length === 0 ? (
           <div className="saved-empty">
-            <svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
-              <path d="M12 21s-7-4.5-9.2-8.4C1.1 9.5 2.7 5.5 6.5 5.5c2.1 0 3.7 1.1 5.5 3.1 1.8-2 3.4-3.1 5.5-3.1 3.8 0 5.4 4 3.7 7.1C19 16.5 12 21 12 21z" />
-            </svg>
+            <EmptyArt name="empty-saved" />
             <h2>{t('saved.emptyTitle')}</h2>
             <p>{t('saved.emptyBody')}</p>
             <button type="button" className="saved-explore-btn" onClick={() => navigate('/hotels')}>

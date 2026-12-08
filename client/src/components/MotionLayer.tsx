@@ -14,6 +14,22 @@ const REVEAL_SELECTOR = [
   '.saved-card',
   '.journal-gallery-card',
   '.pc-post',
+  // trip planner
+  '.trip-day',
+  // stay page
+  '.detail-section',
+  '.detail-traveler-reviews',
+  '.nearby',
+  // saved stays
+  '.saved-compare-section',
+  // host dashboard
+  '.kpi-card',
+  '.properties-section',
+  '.updates-section',
+  '.empty-state-card',
+  // empty pages further down a page
+  '.journal-empty',
+  '.hotels-empty-state',
 ].join(',');
 
 const STAGGER_MS = 70;

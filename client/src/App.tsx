@@ -8,6 +8,7 @@ import { ResetPasswordPage } from './pages/ResetPasswordPage';
 import { Hotels } from './pages/Hotels';
 import { HotelDetail } from './pages/HotelDetail';
 import CommunityPage from './pages/CommunityPage';
+import NotFoundPage from './pages/NotFoundPage';
 import ProfilePage from './pages/ProfilePage';
 import HostDashboard from './pages/HostDashboard';
 import AdminSecurity from './pages/admin/AdminSecurity';
@@ -78,6 +79,7 @@ function App() {
                       <Route path="/hotels/:id" element={<HotelDetail />} />
                       <Route path="/saved" element={<SavedStaysPage />} />
                       <Route path="/trip" element={<TripPlannerPage />} />
+                      <Route path="*" element={<NotFoundPage />} />
                     </Routes>
                     </RouteStage>
                   </main>

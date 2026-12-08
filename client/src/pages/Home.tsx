@@ -293,6 +293,7 @@ export const Home: React.FC = () => {
           <div className="hero-photo">
             <img src="/doiluangbg.jpg" alt="Doi Luang Chiang Dao" fetchPriority="high" />
           </div>
+          <div className="hero-mist" aria-hidden="true" />
 
           <div className="hero-stage-inner">
             <div className="hero-copy">

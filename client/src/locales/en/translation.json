@@ -311,7 +311,8 @@
   "saved": {
     "title": "Saved Stays",
     "subtitle": "Compare prices, areas, and road access side-by-side before contacting hosts.",
-    "count": "{{count}} saved stays",
+    "count_one": "{{count}} saved stay",
+    "count_other": "{{count}} saved stays",
     "clearAll": "Clear all",
     "compareTitle": "Side-by-Side Comparison",
     "colStay": "Stay",
@@ -947,5 +948,11 @@
     "minutes": "{{n}}m ago",
     "hours": "{{n}}h ago",
     "days": "{{n}}d ago"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "body": "This path fades out into the bamboo. The page may have moved, or the link may be mistyped.",
+    "home": "Back to home",
+    "stays": "Browse stays"
   }
 }

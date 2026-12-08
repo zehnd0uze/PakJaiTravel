@@ -36,6 +36,63 @@
   display: block;
 }
 
+/* Parallax: the photo moves slower than the page while the hero scrolls
+   away. Uses scroll-driven animation, so browsers without it simply keep
+   the still photo. */
+@supports (animation-timeline: scroll()) {
+  .hero-photo {
+    inset: -14% 0 0;
+  }
+
+  .hero-photo img {
+    animation: heroParallax linear both;
+    animation-timeline: scroll(root block);
+    animation-range: 0 100vh;
+  }
+}
+
+@keyframes heroParallax {
+  from { translate: 0 0; scale: 1.02; }
+  to { translate: 0 22%; scale: 1.08; }
+}
+
+/* A thin band of mist drifting across the foot of the mountain */
+.hero-mist {
+  position: absolute;
+  z-index: -1;
+  left: -40%;
+  bottom: 8%;
+  width: 180%;
+  height: 30%;
+  pointer-events: none;
+  background:
+    radial-gradient(30% 50% at 15% 60%, rgba(255, 255, 255, 0.22), transparent 70%),
+    radial-gradient(28% 40% at 45% 45%, rgba(255, 255, 255, 0.16), transparent 70%),
+    radial-gradient(32% 55% at 78% 62%, rgba(255, 255, 255, 0.2), transparent 70%);
+  filter: blur(14px);
+  animation: heroMist 46s ease-in-out infinite alternate;
+}
+
+@keyframes heroMist {
+  from { translate: 0 0; }
+  to { translate: 20% -6%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-photo {
+    inset: 0;
+  }
+
+  .hero-photo img,
+  .hero-mist {
+    animation: none;
+  }
+
+  .hero-mist {
+    display: none;
+  }
+}
+
 /* Neutral scrim so the headline reads on the photo */
 .hero-stage::after {
   content: '';
