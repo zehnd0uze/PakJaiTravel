@@ -4,7 +4,6 @@ import { useAuth } from '../context/AuthContext';
 import { supabase } from '../utils/supabase';
 import { useTranslation } from 'react-i18next';
 import { useSavedStays } from '../hooks/useSavedStays';
-import { useTrip } from '../hooks/useTrip';
 import './Header.css';
 import { LogoMark } from './LogoMark';
 import { Button } from './Button';
@@ -12,7 +11,6 @@ import { Button } from './Button';
 export const Header: React.FC = () => {
   const { t, i18n } = useTranslation();
   const { savedCount } = useSavedStays();
-  const { isEmpty: tripEmpty } = useTrip();
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);       // desktop avatar dropdown
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false); // hamburger slide-out
@@ -374,11 +372,9 @@ export const Header: React.FC = () => {
                 {t('saved.title')} ({savedCount})
               </Link>
             )}
-            {(savedCount > 0 || !tripEmpty) && (
-              <Link to="/trip" className="nav-link" style={{ marginRight: '1.5rem', fontSize: '0.875rem', fontWeight: 500 }}>
-                {t('trip.navLink')}
-              </Link>
-            )}
+            <Link to="/trip" className="nav-link" style={{ marginRight: '1.5rem', fontSize: '0.875rem', fontWeight: 500 }}>
+              {t('trip.navLink')}
+            </Link>
             <Link 
               to={user?.role === 'host' ? "/dashboard?new=1" : "/become-host"} 
               className="nav-link host-link" 

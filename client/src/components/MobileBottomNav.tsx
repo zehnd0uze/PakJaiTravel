@@ -51,6 +51,21 @@ export const MobileBottomNav: React.FC = () => {
         <span className="mobile-nav-label">{t('header.mobile.community')}</span>
       </div>
 
+      {/* Trip planner */}
+      <div
+        className={`mobile-nav-item ${isActive('/trip') ? 'active' : ''}`}
+        onClick={() => navigate('/trip')}
+        role="button"
+        aria-label={t('trip.navLink')}
+      >
+        <span className="mobile-nav-icon">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor">
+            <path d="M15 4.5 9 2.5 3 4.6v16.9l6-2.1 6 2 6-2.1V2.4l-6 2.1zm-1 14.1-4-1.3V5.4l4 1.3v11.9z"/>
+          </svg>
+        </span>
+        <span className="mobile-nav-label">{t('header.mobile.trip')}</span>
+      </div>
+
       {/* Profile — active ONLY on /profile, not /login (bug fix); Saved lives inside Profile now */}
       <div
         className={`mobile-nav-item ${isActive('/profile') ? 'active' : ''}`}
