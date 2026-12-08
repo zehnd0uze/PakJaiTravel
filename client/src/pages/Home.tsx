@@ -6,7 +6,8 @@ import './Home.css';
 import { AirbnbCard } from '../components/AirbnbCard';
 import { VerifiedBadge } from '../components/VerifiedBadge';
 import { ChiangDaoArtMap } from '../components/ChiangDaoArtMap';
-import { useChiangDaoWeather, weatherCodeToKey } from '../hooks/useChiangDaoWeather';
+import { useChiangDaoWeather } from '../hooks/useChiangDaoWeather';
+import { WeatherScene } from '../components/WeatherScene';
 import { SelectMenu } from '../components/SelectMenu';
 
 interface Property {
@@ -317,33 +318,7 @@ export const Home: React.FC = () => {
             </div>
 
             <div className="hero-right-dock">
-              {liveWeather && (
-                <div className="atmo-widget" role="group" aria-label={t('weather.liveLabel')}>
-                  <div className="atmo-status-line">
-                    <span className="atmo-place">
-                      {t('home.atmosphere.place')}
-                    </span>
-                    <span className="atmo-temp">{liveWeather.temp}°C</span>
-                  </div>
-                  <p className="atmo-cond">
-                    {t(weatherCodeToKey(liveWeather.weatherCode))} · {t(`weather.mist${liveWeather.mistChance.charAt(0).toUpperCase() + liveWeather.mistChance.slice(1)}`)}
-                  </p>
-
-                  {liveWeather.daily.length > 0 && (
-                    <div className="atmo-forecast-row">
-                      {liveWeather.daily.map((day, idx) => (
-                        <div key={day.date} className="atmo-forecast-day">
-                          <span className="afd-label">
-                            {idx === 0 ? t('weather.today') : idx === 1 ? t('weather.tomorrow') : t('weather.dayAfter')}
-                          </span>
-                          <span className="afd-temps">{day.tempMin}°–{day.tempMax}°</span>
-                          <span className="afd-rain">{t('weather.rainChance', { value: day.rainProb })}</span>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              )}
+              {liveWeather && <WeatherScene weather={liveWeather} />}
 
               {featuredStay && (
                 <button
@@ -353,9 +328,11 @@ export const Home: React.FC = () => {
                 >
                   <img src={featuredStay.imageUrl} alt="" />
                   <span className="mh-pill-text">
-                    <span className="mh-pill-kicker">{featuredStay.type || t('home.hero.featuredStay')}</span>
+                    <span className="mh-pill-kicker">{t('home.hero.featuredStay')}</span>
                     <strong>{featuredStay.name}</strong>
-                    <span>{formatPrice(featuredStay)} {t('common.perNight')}</span>
+                    <span className="mh-pill-price">
+                      <b>{formatPrice(featuredStay)}</b> {t('common.perNight')}
+                    </span>
                   </span>
                   <svg className="mh-pill-arrow" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <path d="M7 17L17 7M8 7h9v9" />
