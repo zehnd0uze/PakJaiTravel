@@ -75,10 +75,7 @@ export const WeatherScene: React.FC<{ weather: ChiangDaoWeather }> = ({ weather 
       <div className="ws-scene">
         <img className="ws-scene-img" src={`/art/weather-${sky}.webp`} alt="" width={720} height={309} decoding="async" />
         <div className="ws-scene-text">
-          <span className="ws-live">
-            <span className="ws-live-dot" aria-hidden="true" />
-            {t('home.atmosphere.place')}
-          </span>
+          <span className="ws-place">{t('home.atmosphere.place')}</span>
           <strong className="ws-temp">
             {weather.temp}
             <span>°C</span>
@@ -91,7 +88,7 @@ export const WeatherScene: React.FC<{ weather: ChiangDaoWeather }> = ({ weather 
           <strong>{t(weatherCodeToKey(weather.weatherCode))}</strong>
           <span>{t('weather.humidity', { value: weather.humidity })}</span>
         </p>
-        <p className={`ws-mist ws-mist--${weather.mistChance}`}>
+        <p className="ws-mist">
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <path d="M3 18l5-8 3 4 3-6 7 10H3z" />
           </svg>

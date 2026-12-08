@@ -100,8 +100,10 @@
   inset: 0;
   z-index: -1;
   background:
-    linear-gradient(0deg, rgba(14, 26, 20, 0.72) 0%, rgba(14, 26, 20, 0.24) 48%, rgba(14, 26, 20, 0.08) 72%, rgba(14, 26, 20, 0.32) 100%),
-    linear-gradient(90deg, rgba(14, 26, 20, 0.44) 0%, rgba(14, 26, 20, 0) 56%);
+    /* the pastel scene is light, so only shade where text sits:
+       the menu along the top and the headline at the lower left */
+    linear-gradient(0deg, rgba(22, 40, 32, 0.5) 0%, rgba(22, 40, 32, 0.12) 40%, rgba(22, 40, 32, 0) 64%, rgba(22, 40, 32, 0.28) 100%),
+    linear-gradient(90deg, rgba(22, 40, 32, 0.52) 0%, rgba(22, 40, 32, 0.22) 40%, rgba(22, 40, 32, 0) 60%);
   pointer-events: none;
 }
 
@@ -220,19 +222,18 @@
   color: #1C2A22;
   text-align: left;
   cursor: pointer;
-  box-shadow: 0 18px 40px -16px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.4) inset;
-  transition: background-color 0.2s var(--ease-out), translate 0.25s var(--ease-out);
+  box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.4);
+  transition: background-color 0.16s var(--ease-out);
 }
 
 .mh-featured-pill:hover {
   background: #FFF8EE;
-  translate: 0 -2px;
 }
 
 .mh-featured-pill img {
   width: 64px;
   height: 64px;
-  border-radius: 12px;
+  border-radius: 10px;
   object-fit: cover;
   flex-shrink: 0;
 }
@@ -249,13 +250,13 @@
 .mh-pill-kicker {
   font-size: 0.75rem;
   font-weight: 500;
-  color: #A85A3A;
+  color: #7A867E;
 }
 
 .mh-pill-text strong {
   font-family: var(--font-heading);
   font-size: 1rem;
-  font-weight: 600;
+  font-weight: 500;
   color: #1C2A22;
   white-space: nowrap;
   overflow: hidden;
@@ -269,25 +270,19 @@
 }
 
 .mh-pill-price b {
-  font-weight: 600;
+  font-weight: 500;
   color: #1C2A22;
 }
 
 .mh-pill-arrow {
   flex-shrink: 0;
-  width: 32px;
-  height: 32px;
-  padding: 8px;
-  border-radius: 50%;
-  background: #E7EFE9;
-  color: #2C4C3B;
-  transition: background-color 0.2s var(--ease-out), translate 0.25s var(--ease-out);
+  margin-right: 4px;
+  color: #7A867E;
+  transition: color 0.16s var(--ease-out);
 }
 
 .mh-featured-pill:hover .mh-pill-arrow {
-  background: #2C4C3B;
-  color: #FFFFFF;
-  translate: 2px -2px;
+  color: #1C2A22;
 }
 
 /* ══════════════════════════════════════════════════════════
@@ -696,7 +691,15 @@
    RESPONSIVE — Tablet (≤ 1024px)
 ═══════════════════════════════════════════════════════ */
 @media (max-width: 1024px) {
+  /* copy and cards stack here, so let the hero grow to fit them
+     instead of pushing the headline up under the menu */
+  .hero-stage {
+    height: auto;
+    min-height: clamp(640px, 92vh, 880px);
+  }
+
   .hero-stage-inner {
+    min-height: inherit;
     flex-direction: column;
     align-items: flex-start;
     justify-content: flex-end;
@@ -754,7 +757,7 @@
     background-image:
       var(--photo-fade),
       var(--photo-scrim),
-      url('/doiluangbg.jpg');
+      image-set(url('/art/hero-doiluang-828.webp') 1x, url('/art/hero-doiluang-1440.webp') 2x);
     background-size: 100% 100%, 100% 100%, cover;
     background-position: center, center, center 30%;
     background-repeat: no-repeat;

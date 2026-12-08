@@ -292,7 +292,13 @@ export const Home: React.FC = () => {
       <section className="hero luxury-hero">
         <div className="hero-stage">
           <div className="hero-photo">
-            <img src="/doiluangbg.jpg" alt="Doi Luang Chiang Dao" fetchPriority="high" />
+            <img
+              src="/art/hero-doiluang-1440.webp"
+              srcSet="/art/hero-doiluang-828.webp 828w, /art/hero-doiluang-1440.webp 1440w, /art/hero-doiluang-2560.webp 2560w"
+              sizes="100vw"
+              alt="Doi Luang Chiang Dao"
+              fetchPriority="high"
+            />
           </div>
           <div className="hero-mist" aria-hidden="true" />
 
